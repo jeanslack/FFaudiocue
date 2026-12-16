@@ -5,6 +5,13 @@ Copyright: (c) Gianluca Pernigotto 2022
 License: GPL3
 Change Log:
 
+  ffaudiocue (1.1.10)
+
+  * Fixed the Tag and Properties dialogs
+  * Fixed interfacing to the public API (ffcuesplitter == 1.2.0)
+
+  -- Gianluca Pernigotto <jeanlucperni@gmail.com>  Wed, 16 Dec 2026 00:00:00 +0200
+
 ffaudiocue (1.0.15-1)
 
   * Added ability to set characters encoding manually.

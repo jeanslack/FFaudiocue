@@ -25,6 +25,7 @@ This file is part of FFaudiocue.
    You should have received a copy of the GNU General Public License
    along with FFaudiocue.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 import os
 import sys
 import webbrowser
@@ -33,8 +34,8 @@ from pubsub import pub
 from ffaudiocue.ffc_utils.get_bmpfromsvg import get_bmp
 from ffaudiocue.ffc_dlg import preferences
 from ffaudiocue.ffc_dlg import infoprg
-from ffaudiocue.ffc_dlg.cd_info import CdInfo
-from ffaudiocue.ffc_dlg.track_info import TrackInfo
+from ffaudiocue.ffc_dlg.cd_datacue import Cue_CD_Info
+from ffaudiocue.ffc_dlg.track_tag import TrackTag
 from ffaudiocue.ffc_dlg import check_new_version
 from ffaudiocue.ffc_dlg.showlogs import ShowLogs
 from ffaudiocue.ffc_panels import cuesplitter_panel
@@ -48,6 +49,7 @@ class MainFrame(wx.Frame):
     This is the main frame top window
     for panels implementation.
     """
+
     def __init__(self):
         """
         Set constructor
@@ -57,7 +59,6 @@ class MainFrame(wx.Frame):
         self.icons = get.iconset
         # -------------------------------#
         self.showlogs = False
-        self.cdinfo = False
 
         wx.Frame.__init__(self, None, -1, style=wx.DEFAULT_FRAME_STYLE)
 
@@ -70,15 +71,14 @@ class MainFrame(wx.Frame):
         # ----------------------Set Properties----------------------#
         self.SetTitle("FFaudiocue")
         icon = wx.Icon()
-        icon.CopyFromBitmap(wx.Bitmap(self.icons['ffaudiocue'],
-                                      wx.BITMAP_TYPE_ANY))
+        icon.CopyFromBitmap(wx.Bitmap(self.icons["ffaudiocue"], wx.BITMAP_TYPE_ANY))
         self.SetIcon(icon)
         self.SetMinSize((550, 450))
         # self.CentreOnScreen()  # se lo usi, usa CentreOnScreen anziche Centre
         self.SetSizer(self.main_sizer)
         self.Fit()
-        self.SetSize(tuple(self.appdata['main_window_size']))
-        self.Move(tuple(self.appdata['main_window_pos']))
+        self.SetSize(tuple(self.appdata["main_window_size"]))
+        self.Move(tuple(self.appdata["main_window_pos"]))
 
         # menu bar
         self.frame_menu_bar()
@@ -86,7 +86,7 @@ class MainFrame(wx.Frame):
         self.frame_tool_bar()
         # status bar
         self.sbar = self.CreateStatusBar(1)
-        self.statusbar_msg(_('Ready'))
+        self.statusbar_msg(_("Ready"))
         self.Layout()
         # ---------------------- Binding (EVT) -----------------------
         self.Bind(wx.EVT_CLOSE, self.on_close)
@@ -108,7 +108,7 @@ class MainFrame(wx.Frame):
         fgrd: foreground color
 
         """
-        if self.appdata['ostype'] == 'Linux':
+        if self.appdata["ostype"] == "Linux":
             if bgrd is None:
                 self.sbar.SetBackgroundColour(wx.NullColour)
             else:
@@ -121,6 +121,7 @@ class MainFrame(wx.Frame):
 
         self.sbar.SetStatusText(msg)
         self.sbar.Refresh()
+
     # ------------------------------------------------------------------#
 
     def check_modeless_window(self, msg=None):
@@ -129,12 +130,10 @@ class MainFrame(wx.Frame):
         This method is called using pub/sub protocol subscribing
         "DESTROY_ORPHANED_WINDOWS".
         """
-        if msg == 'ShowLogs':
+        if msg == "ShowLogs":
             self.showlogs.Destroy()
             self.showlogs = False
-        elif msg == 'CdInfo':
-            self.cdinfo.Destroy()
-            self.cdinfo = False
+
     # ------------------------------------------------------------------#
 
     def destroy_orphaned_window(self):
@@ -145,9 +144,7 @@ class MainFrame(wx.Frame):
         if self.showlogs:
             self.showlogs.Destroy()
             self.showlogs = False
-        if self.cdinfo:
-            self.cdinfo.Destroy()
-            self.cdinfo = False
+
     # ---------------------- Event handler (callback) ------------------#
 
     def write_option_before_exit(self):
@@ -155,11 +152,12 @@ class MainFrame(wx.Frame):
         Write user settings to the configuration file
         before exit the application.
         """
-        confmanager = ConfigManager(self.appdata['fileconfpath'])
+        confmanager = ConfigManager(self.appdata["fileconfpath"])
         sett = confmanager.read_options()
-        sett['main_window_size'] = list(self.GetSize())
-        sett['main_window_pos'] = list(self.GetPosition())
+        sett["main_window_size"] = list(self.GetSize())
+        sett["main_window_pos"] = list(self.GetPosition())
         confmanager.write_options(**sett)
+
     # ------------------------------------------------------------------#
 
     def destroy_application(self):
@@ -168,6 +166,7 @@ class MainFrame(wx.Frame):
         Do not use this method directly.
         """
         self.Destroy()
+
     # ------------------------------------------------------------------#
 
     def on_Kill(self):
@@ -175,15 +174,22 @@ class MainFrame(wx.Frame):
         This method is called after from the `main_setup_dlg()` method.
         """
         if self.gui_panel.thread_type is not None:
-            wx.MessageBox(_("There are still active windows with running "
-                            "processes, make sure you finish your work "
-                            "before exit."),
-                          _('FFaudiocue - Warning'), wx.ICON_WARNING, self)
-            self.appdata['auto-restart-app'] = False
+            wx.MessageBox(
+                _(
+                    "There are still active windows with running "
+                    "processes, make sure you finish your work "
+                    "before exit."
+                ),
+                _("FFaudiocue - Warning"),
+                wx.ICON_WARNING,
+                self,
+            )
+            self.appdata["auto-restart-app"] = False
             return
 
         self.destroy_orphaned_window()
         self.destroy_application()
+
     # ------------------------------------------------------------------#
 
     def on_close(self, event):
@@ -191,23 +197,34 @@ class MainFrame(wx.Frame):
         Application exit request given by the user.
         """
         if self.gui_panel.thread_type is not None:
-            wx.MessageBox(_("There are still active windows with running "
-                            "processes, make sure you finish your work "
-                            "before exit."),
-                          _('FFaudiocue - Warning'), wx.ICON_WARNING, self)
+            wx.MessageBox(
+                _(
+                    "There are still active windows with running "
+                    "processes, make sure you finish your work "
+                    "before exit."
+                ),
+                _("FFaudiocue - Warning"),
+                wx.ICON_WARNING,
+                self,
+            )
             return
 
-        if self.appdata['warnexiting']:
-            if wx.MessageBox(_('Are you sure you want to exit '
-                               'the application?'),
-                             _('FFaudiocue - Confirm'), wx.ICON_QUESTION
-                             | wx.CANCEL
-                             | wx.YES_NO, self) != wx.YES:
+        if self.appdata["warnexiting"]:
+            if (
+                wx.MessageBox(
+                    _("Are you sure you want to exit the application?"),
+                    _("FFaudiocue - Confirm"),
+                    wx.ICON_QUESTION | wx.CANCEL | wx.YES_NO,
+                    self,
+                )
+                != wx.YES
+            ):
                 return
 
         self.write_option_before_exit()
         self.destroy_orphaned_window()
         self.destroy_application()
+
     # ------------------------------------------------------------------#
 
     # -------------   BUILD THE MENU BAR  ----------------###
@@ -226,27 +243,24 @@ class MainFrame(wx.Frame):
 
         # ----------------------- file menu
         fileButton = wx.Menu()
-        dscrp = (_("Open...\tCtrl+O"),
-                 _("Open an existing CUE file"))
+        dscrp = (_("Open...\tCtrl+O"), _("Open an existing CUE file"))
         fold_cue = fileButton.Append(wx.ID_FILE, dscrp[0], dscrp[1])
-        dscrp = (_("Reload\tF5"),
-                 _("Reload current CUE file from disk"))
+        dscrp = (_("Reload\tF5"), _("Reload current CUE file from disk"))
         self.restoretag = fileButton.Append(wx.ID_REFRESH, dscrp[0], dscrp[1])
         self.restoretag.Enable(False)
 
         fileButton.AppendSeparator()
-        dscrp = (_("Open output folder\tCtrl+A"),
-                 _("Open the current audio folder"))
+        dscrp = (_("Open output folder\tCtrl+A"), _("Open the current audio folder"))
         fold_convers = fileButton.Append(wx.ID_OPEN, dscrp[0], dscrp[1])
 
         fileButton.AppendSeparator()
-        dscrp = (_("Work Notes\tCtrl+N"),
-                 _("Read or write your reminders."))
+        dscrp = (_("Work Notes\tCtrl+N"), _("Read or write your reminders."))
         notepad = fileButton.Append(wx.ID_ANY, dscrp[0], dscrp[1])
 
         fileButton.AppendSeparator()
-        exititem = fileButton.Append(wx.ID_EXIT, _("Exit\tCtrl+Q"),
-                                     _("Quit application"))
+        exititem = fileButton.Append(
+            wx.ID_EXIT, _("Exit\tCtrl+Q"), _("Quit application")
+        )
         self.menu_bar.Append(fileButton, _("File"))
 
         self.Bind(wx.EVT_MENU, self.opencue, fold_cue)
@@ -257,9 +271,9 @@ class MainFrame(wx.Frame):
 
         # ------------------ Edit menu
         editButton = wx.Menu()
-        self.setupItem = editButton.Append(wx.ID_PREFERENCES,
-                                           _("Preferences\tCtrl+P"),
-                                           _("Application preferences"))
+        self.setupItem = editButton.Append(
+            wx.ID_PREFERENCES, _("Preferences\tCtrl+P"), _("Application preferences")
+        )
         self.menu_bar.Append(editButton, _("Edit"))
 
         self.Bind(wx.EVT_MENU, self.on_setup, self.setupItem)
@@ -271,19 +285,21 @@ class MainFrame(wx.Frame):
         help_button.AppendSeparator()
         issueitem = help_button.Append(wx.ID_ANY, _("Issue tracker"), "")
         help_button.AppendSeparator()
-        docffmpeg = help_button.Append(wx.ID_ANY,
-                                       _("FFmpeg documentation"), "")
+        docffmpeg = help_button.Append(wx.ID_ANY, _("FFmpeg documentation"), "")
         help_button.AppendSeparator()
-        dscrp = (_("Check for newer version"),
-                 _("Checks for the latest FFaudiocue version at "
-                   "<https://github.com/jeanslack/FFaudiocue>"))
+        dscrp = (
+            _("Check for newer version"),
+            _(
+                "Checks for the latest FFaudiocue version at "
+                "<https://github.com/jeanslack/FFaudiocue>"
+            ),
+        )
         checkitem = help_button.Append(wx.ID_ANY, dscrp[0], dscrp[1])
         help_button.AppendSeparator()
         spons = help_button.Append(wx.ID_ANY, _("Sponsor this project"), "")
         donat = help_button.Append(wx.ID_ANY, _("Donate"), "")
         help_button.AppendSeparator()
-        infoitem = help_button.Append(wx.ID_ABOUT,
-                                      _("About FFaudiocue"), "")
+        infoitem = help_button.Append(wx.ID_ABOUT, _("About FFaudiocue"), "")
         self.menu_bar.Append(help_button, _("Help"))
 
         self.Bind(wx.EVT_MENU, self.help_me, helpitem)
@@ -308,7 +324,8 @@ class MainFrame(wx.Frame):
         Open the conversions folder with file manager
 
         """
-        io_tools.openpath(self.appdata['destination'])
+        io_tools.openpath(self.appdata["destination"])
+
     # -------------------------------------------------------------------#
 
     def opencue(self, event):
@@ -316,6 +333,7 @@ class MainFrame(wx.Frame):
         Open CUE sheet
         """
         self.gui_panel.on_import_cuefile(self)
+
     # -------------------------------------------------------------------#
 
     def reminder(self, event):
@@ -325,20 +343,24 @@ class MainFrame(wx.Frame):
         not exist a new empty file with the same name will be created.
 
         """
-        fname = os.path.join(self.appdata['confdir'], 'user_memos.txt')
+        fname = os.path.join(self.appdata["confdir"], "user_memos.txt")
 
         if os.path.exists(fname) and os.path.isfile(fname):
             io_tools.openpath(fname)
         else:
             try:
-                with open(fname, "w", encoding='utf8') as text:
+                with open(fname, "w", encoding="utf8") as text:
                     text.write("")
             except Exception as err:
-                wx.MessageBox(_("Unexpected error while creating file:\n\n"
-                                "{0}").format(err),
-                              'FFaudiocue - Error', wx.ICON_ERROR, self)
+                wx.MessageBox(
+                    _("Unexpected error while creating file:\n\n{0}").format(err),
+                    "FFaudiocue - Error",
+                    wx.ICON_ERROR,
+                    self,
+                )
             else:
                 io_tools.openpath(fname)
+
     # ------------------------------------------------------------------#
     # --------- Menu Help  ###
 
@@ -348,27 +370,31 @@ class MainFrame(wx.Frame):
         Web-browser controller.
         see <https://docs.python.org/3.8/library/webbrowser.html>
         """
-        page = 'https://github.com/jeanslack/ffaudiocue'
+        page = "https://github.com/jeanslack/ffaudiocue"
         webbrowser.open(page)
+
     # ------------------------------------------------------------------#
 
     def wiki(self, event):
-        """wiki page """
+        """wiki page"""
 
-        page = 'https://github.com/jeanslack/FFaudiocue/wiki'
+        page = "https://github.com/jeanslack/FFaudiocue/wiki"
         webbrowser.open(page)
+
     # ------------------------------------------------------------------#
 
     def issues(self, event):
         """Display issues page on github"""
-        page = 'https://github.com/jeanslack/ffaudiocue/issues'
+        page = "https://github.com/jeanslack/ffaudiocue/issues"
         webbrowser.open(page)
+
     # ------------------------------------------------------------------#
 
     def doc_ffmpeg(self, event):
         """Display FFmpeg page documentation"""
-        page = 'https://www.ffmpeg.org/documentation.html'
+        page = "https://www.ffmpeg.org/documentation.html"
         webbrowser.open(page)
+
     # -------------------------------------------------------------------#
 
     def check_new_releases(self, event):
@@ -377,57 +403,56 @@ class MainFrame(wx.Frame):
         new version found on github.
         """
         this = VERSION  # this version
-        url = ("https://api.github.com/repos/jeanslack/"
-               "FFaudiocue/releases/latest")
+        url = "https://api.github.com/repos/jeanslack/FFaudiocue/releases/latest"
 
         vers = io_tools.get_github_releases(url, "tag_name")
-        if vers[0] in ['request error:', 'response error:']:
+        if vers[0] in ["request error:", "response error:"]:
             if str(vers[1]) == "'tag_name'":
-                msg = _('No publications found!\nERROR: tag_name')
-                dlg = check_new_version.CheckNewVersion(self, msg, VERSION,
-                                                        VERSION)
+                msg = _("No publications found!\nERROR: tag_name")
+                dlg = check_new_version.CheckNewVersion(self, msg, VERSION, VERSION)
                 dlg.ShowModal()
                 return
-            wx.MessageBox(f"{vers[0]} {vers[1]}", f"{vers[0]}",
-                          wx.ICON_ERROR, self)
+            wx.MessageBox(f"{vers[0]} {vers[1]}", f"{vers[0]}", wx.ICON_ERROR, self)
             return
 
-        vers = vers[0].split('v')[1]
-        newmajor, newminor, newmicro = vers.split('.')
-        new_vers = int(f'{newmajor}{newminor}{newmicro}')
-        major, minor, micro = this.split('.')
-        this_vers = int(f'{major}{minor}{micro}')
+        vers = vers[0].split("v")[1]
+        newmajor, newminor, newmicro = vers.split(".")
+        new_vers = int(f"{newmajor}{newminor}{newmicro}")
+        major, minor, micro = this.split(".")
+        this_vers = int(f"{major}{minor}{micro}")
 
         if new_vers > this_vers:
-            msg = _('A new release is available - '
-                    'v.{0}\n').format(vers)
+            msg = _("A new release is available - v.{0}\n").format(vers)
         elif this_vers > new_vers:
-            msg = _('You are using a development version '
-                    'that has not yet been released!\n')
+            msg = _(
+                "You are using a development version that has not yet been released!\n"
+            )
         else:
-            msg = _('Congratulation! You are already '
-                    'using the latest version.\n')
+            msg = _("Congratulation! You are already using the latest version.\n")
         dlg = check_new_version.CheckNewVersion(self, msg, vers, this)
         dlg.ShowModal()
+
     # -------------------------------------------------------------------#
 
     def sponsor_this_project(self, event):
         """Go to sponsor page"""
-        page = 'https://github.com/sponsors/jeanslack'
+        page = "https://github.com/sponsors/jeanslack"
         webbrowser.open(page)
+
     # ------------------------------------------------------------------#
 
     def donate_to_dev(self, event):
         """Go to donation page"""
-        page = 'https://www.paypal.me/GPernigotto'
+        page = "https://www.paypal.me/GPernigotto"
         webbrowser.open(page)
+
     # ------------------------------------------------------------------#
 
     def show_infoprog(self, event):
         """
         Display the program informations and developpers
         """
-        infoprg.info_gui(self, self.icons['ffaudiocue'])
+        infoprg.info_gui(self, self.icons["ffaudiocue"])
 
     # -----------------  BUILD THE TOOL BAR  --------------------###
 
@@ -436,19 +461,20 @@ class MainFrame(wx.Frame):
         Get toolbar position properties according to
         the user preferences.
         """
-        if self.appdata['toolbarpos'] == 0:  # on top
+        if self.appdata["toolbarpos"] == 0:  # on top
             return wx.TB_TEXT | wx.TB_HORZ_LAYOUT | wx.TB_HORIZONTAL
 
-        if self.appdata['toolbarpos'] == 1:  # on bottom
+        if self.appdata["toolbarpos"] == 1:  # on bottom
             return wx.TB_TEXT | wx.TB_HORZ_LAYOUT | wx.TB_BOTTOM
 
-        if self.appdata['toolbarpos'] == 2:  # on right
+        if self.appdata["toolbarpos"] == 2:  # on right
             return wx.TB_TEXT | wx.TB_RIGHT
 
-        if self.appdata['toolbarpos'] == 3:
+        if self.appdata["toolbarpos"] == 3:
             return wx.TB_TEXT | wx.TB_LEFT
 
         return None
+
     # ------------------------------------------------------------------#
 
     def frame_tool_bar(self):
@@ -463,71 +489,58 @@ class MainFrame(wx.Frame):
         style = self.get_toolbar_pos()
         self.toolbar = self.CreateToolBar(style=style)
 
-        bmp_size = (int(self.appdata['toolbarsize']),
-                    int(self.appdata['toolbarsize']))
+        bmp_size = (int(self.appdata["toolbarsize"]), int(self.appdata["toolbarsize"]))
         self.toolbar.SetToolBitmapSize(bmp_size)
 
-        if 'wx.svg' in sys.modules:  # available only in wx version 4.1 to up
-            bmplog = get_bmp(self.icons['log'], bmp_size)
-            bmpsetup = get_bmp(self.icons['setup'], bmp_size)
-            bmpcdinfo = get_bmp(self.icons['CDinfo'], bmp_size)
-            bmptrkinfo = get_bmp(self.icons['trackinfo'], bmp_size)
-            bmpsplit = get_bmp(self.icons['startsplit'], bmp_size)
-            bmpstop = get_bmp(self.icons['stop'], bmp_size)
+        if "wx.svg" in sys.modules:  # available only in wx version 4.1 to up
+            bmplog = get_bmp(self.icons["log"], bmp_size)
+            bmpsetup = get_bmp(self.icons["setup"], bmp_size)
+            bmpcdinfo = get_bmp(self.icons["CDinfo"], bmp_size)
+            bmptrkinfo = get_bmp(self.icons["trackinfo"], bmp_size)
+            bmpsplit = get_bmp(self.icons["startsplit"], bmp_size)
+            bmpstop = get_bmp(self.icons["stop"], bmp_size)
 
         else:
-            bmplog = wx.Bitmap(self.icons['log'], wx.BITMAP_TYPE_ANY)
-            bmpsetup = wx.Bitmap(self.icons['setup'],
-                                 wx.BITMAP_TYPE_ANY)
-            bmpcdinfo = wx.Bitmap(self.icons['CDinfo'],
-                                  wx.BITMAP_TYPE_ANY)
-            bmptrkinfo = wx.Bitmap(self.icons['trackinfo'],
-                                   wx.BITMAP_TYPE_ANY)
-            bmpsplit = wx.Bitmap(self.icons['startsplit'], wx.BITMAP_TYPE_ANY)
-            bmpstop = wx.Bitmap(self.icons['stop'], wx.BITMAP_TYPE_ANY)
+            bmplog = wx.Bitmap(self.icons["log"], wx.BITMAP_TYPE_ANY)
+            bmpsetup = wx.Bitmap(self.icons["setup"], wx.BITMAP_TYPE_ANY)
+            bmpcdinfo = wx.Bitmap(self.icons["CDinfo"], wx.BITMAP_TYPE_ANY)
+            bmptrkinfo = wx.Bitmap(self.icons["trackinfo"], wx.BITMAP_TYPE_ANY)
+            bmpsplit = wx.Bitmap(self.icons["startsplit"], wx.BITMAP_TYPE_ANY)
+            bmpstop = wx.Bitmap(self.icons["stop"], wx.BITMAP_TYPE_ANY)
 
-        self.toolbar.SetFont(wx.Font(8,
-                                     wx.DEFAULT,
-                                     wx.NORMAL,
-                                     wx.NORMAL,
-                                     0,
-                                     ""))
+        self.toolbar.SetFont(wx.Font(8, wx.DEFAULT, wx.NORMAL, wx.NORMAL, 0, ""))
         # self.toolbar.AddSeparator()
         # self.toolbar.AddStretchableSpace()
         tip = _("View or Edit selected track tag")
-        self.btn_trackinfo = self.toolbar.AddTool(14, _('Tag'),
-                                                  bmptrkinfo,
-                                                  tip, wx.ITEM_NORMAL
-                                                  )
+        self.btn_trackinfo = self.toolbar.AddTool(
+            14, _("Tag"), bmptrkinfo, tip, wx.ITEM_NORMAL
+        )
         # self.toolbar.AddSeparator()
         tip = _("Audio CD informations and file properties")
-        self.btn_cdinfo = self.toolbar.AddTool(8, _('Properties'),
-                                               bmpcdinfo,
-                                               tip, wx.ITEM_NORMAL,
-                                               )
+        self.btn_cdinfo = self.toolbar.AddTool(
+            8,
+            _("Properties"),
+            bmpcdinfo,
+            tip,
+            wx.ITEM_NORMAL,
+        )
         # self.toolbar.AddStretchableSpace()
         self.toolbar.AddSeparator()
         tip = _("Start extracting audio tracks")
-        self.start_splitting = self.toolbar.AddTool(12, _('Start'),
-                                                    bmpsplit,
-                                                    tip, wx.ITEM_NORMAL
-                                                    )
+        self.start_splitting = self.toolbar.AddTool(
+            12, _("Start"), bmpsplit, tip, wx.ITEM_NORMAL
+        )
         tip = _("Stop all operations")
-        self.stop_splitting = self.toolbar.AddTool(13, _('Abort'),
-                                                   bmpstop,
-                                                   tip, wx.ITEM_NORMAL
-                                                   )
+        self.stop_splitting = self.toolbar.AddTool(
+            13, _("Abort"), bmpstop, tip, wx.ITEM_NORMAL
+        )
         self.toolbar.AddSeparator()
         tip = _("Program setup")
-        btn_setup = self.toolbar.AddTool(5, _('Preferences'),
-                                         bmpsetup,
-                                         tip, wx.ITEM_NORMAL
-                                         )
+        btn_setup = self.toolbar.AddTool(
+            5, _("Preferences"), bmpsetup, tip, wx.ITEM_NORMAL
+        )
         tip = _("View logs")
-        log = self.toolbar.AddTool(4, _('Logs'),
-                                   bmplog,
-                                   tip, wx.ITEM_NORMAL
-                                   )
+        log = self.toolbar.AddTool(4, _("Logs"), bmplog, tip, wx.ITEM_NORMAL)
         # self.toolbar.AddStretchableSpace()
         # finally, create it
         self.toolbar.EnableTool(12, False)
@@ -553,6 +566,7 @@ class MainFrame(wx.Frame):
         The user change idea and was stop process
         """
         self.gui_panel.on_stop(self)
+
     # ------------------------------------------------------------------#
 
     def click_start(self, event):
@@ -568,19 +582,21 @@ class MainFrame(wx.Frame):
 
     def on_cd_info(self, event):
         """
-        Call CdInfo class dialog
+        Call Cue_CD_Info class dialog
         """
-        if self.cdinfo:
-            self.cdinfo.Raise()
-            return
+        if self.gui_panel.data:
+            with Cue_CD_Info(
+                self,
+                self.gui_panel.data.cue.meta.data,
+                self.gui_panel.data.probedata,
+                self.gui_panel.txt_path_cue.GetValue(),
+                self.gui_panel.data.chars_enc,
+            ) as dlg:
+                dlg.ShowModal()
+        else:
+            with Cue_CD_Info(self) as dlg:
+                dlg.ShowModal()
 
-        self.cdinfo = CdInfo(self,
-                             self.gui_panel.data.cue.meta.data,
-                             self.gui_panel.data.probedata,
-                             self.gui_panel.txt_path_cue.GetValue(),
-                             self.gui_panel.data.chars_enc
-                             )
-        self.cdinfo.Show()
     # ------------------------------------------------------------------#
 
     def on_track_info(self, event):
@@ -588,20 +604,26 @@ class MainFrame(wx.Frame):
         Call track info dialog
         """
         index = self.gui_panel.tracklist.GetFocusedItem()
-        with TrackInfo(self,
-                       self.gui_panel.author,
-                       self.gui_panel.album,
-                       self.gui_panel.data.audiotracks,
-                       index
-                       ) as trackinfo:
 
-            if trackinfo.ShowModal() == wx.ID_OK:
-                data = trackinfo.getvalue()
-                if data:
-                    self.gui_panel.author = data[0]
-                    self.gui_panel.album = data[1]
-                    self.gui_panel.data.audiotracks = data[2]
-                    self.gui_panel.set_data_list_ctrl()
+        if self.gui_panel.data and index >= 0:
+            with TrackTag(
+                self,
+                self.gui_panel.author,
+                self.gui_panel.album,
+                self.gui_panel.data.audiotracks,
+                index,
+            ) as trackinfo:
+                if trackinfo.ShowModal() == wx.ID_OK:
+                    data = trackinfo.getvalue()
+                    if data:
+                        self.gui_panel.author = data[0]
+                        self.gui_panel.album = data[1]
+                        self.gui_panel.data.audiotracks = data[2]
+                        self.gui_panel.set_data_list_ctrl()
+        else:
+            with TrackTag(self) as trackinfo:
+                trackinfo.ShowModal()
+
     # -------------------------------------------------------------------#
 
     def restore_cuefile(self, event):
@@ -609,6 +631,7 @@ class MainFrame(wx.Frame):
         Reload cue file resetting all data to default
         """
         self.gui_panel.on_import_cuefile(self, loadlast=True)
+
     # -------------------------------------------------------------------#
 
     def on_setup(self, event):
@@ -621,16 +644,22 @@ class MainFrame(wx.Frame):
         with preferences.SetUp(self) as set_up:
             if set_up.ShowModal() == wx.ID_OK:
                 changes = set_up.getvalue()
-                self.gui_panel.txt_out.SetValue(self.appdata['destination'])
+                self.gui_panel.txt_out.SetValue(self.appdata["destination"])
                 if [x for x in changes if x is False]:
-                    if wx.MessageBox(_("{0}\n\nDo you want to restart "
-                                       "the application now?").format(msg),
-                                     _('FFaudiocue - Confirm'),
-                                     wx.ICON_QUESTION
-                                     | wx.CANCEL
-                                     | wx.YES_NO, self) == wx.YES:
-                        self.appdata['auto-restart-app'] = True
+                    if (
+                        wx.MessageBox(
+                            _(
+                                "{0}\n\nDo you want to restart the application now?"
+                            ).format(msg),
+                            _("FFaudiocue - Confirm"),
+                            wx.ICON_QUESTION | wx.CANCEL | wx.YES_NO,
+                            self,
+                        )
+                        == wx.YES
+                    ):
+                        self.appdata["auto-restart-app"] = True
                         self.on_Kill()
+
     # -------------------------------------------------------------------#
 
     def on_log(self, event):
@@ -641,6 +670,7 @@ class MainFrame(wx.Frame):
             self.showlogs.Raise()
             return
 
-        self.showlogs = ShowLogs(self, self.appdata['logdir'])
+        self.showlogs = ShowLogs(self, self.appdata["logdir"])
         self.showlogs.Show()
+
     # ------------------------------------------------------------------#
