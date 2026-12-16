@@ -25,10 +25,11 @@ Code checker: flake8, pylint .
     along with FFaudiocue.  If not, see <http://www.gnu.org/licenses/>.
 """
 
-import os
-import sys
 import json
+import os
 import platform
+import sys
+from typing import Any, ClassVar
 
 
 class ConfigManager:
@@ -54,7 +55,7 @@ class ConfigManager:
     """
 
     VERSION = 4.4
-    DEFAULT_OPTIONS = {
+    DEFAULT_OPTIONS: ClassVar[dict[str, Any]] = {
         "confversion": VERSION,
         "locale_name": "Default",
         "destination": "",
@@ -97,10 +98,7 @@ class ConfigManager:
         given, writes the new changes to filename, writes the
         DEFAULT_OPTIONS otherwise.
         """
-        if options:
-            set_options = options
-        else:
-            set_options = ConfigManager.DEFAULT_OPTIONS
+        set_options = options or ConfigManager.DEFAULT_OPTIONS
 
         with open(self.fileconf, "w", encoding="utf-8") as settings_file:
             json.dump(set_options, settings_file, indent=4, separators=(",", ": "))
@@ -430,4 +428,4 @@ class DataSource:
         )
         values = [os.path.join(norm) for norm in iconset]  # normalize pathns
 
-        return dict(zip(keys, values))
+        return dict(zip(keys, values, strict=True))

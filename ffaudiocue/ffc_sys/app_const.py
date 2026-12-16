@@ -13,16 +13,17 @@ Visit the complete list of the wx.Language CONSTANT identifiers at:
 
 import wx
 
+
 # language domain
 langDomain = "ffaudiocue"
 # get wx version
-wxversion = ''.join(wx.version().split()[0].split('.'))
+wxversion = "".join(wx.version().split()[0].split("."))
 
 # The wx.Language identifiers of the locale are COSTANTS rappresenting
 # `int` objects, e.g wx.LANGUAGE_CZECH is 150 and wx.LANGUAGE_CZECH_CZECHIA
 # is 151, ecc.
 
-if wxversion > '407':
+if wxversion > "407":
     supLang = {  # languages you want to support.
         "Default": (wx.LANGUAGE_DEFAULT, ("System default language")),
         "ar_SA": (wx.LANGUAGE_ARABIC_SAUDI_ARABIA, ("Arabic (Saudi Arabia)")),
@@ -34,8 +35,7 @@ if wxversion > '407':
         "de_DE": (wx.LANGUAGE_GERMAN, ("German (Germany)")),
         "hu_HU": (wx.LANGUAGE_HUNGARIAN_HUNGARY, ("Hungarian (Hungary)")),
         "it_IT": (wx.LANGUAGE_ITALIAN, ("Italian")),
-        "pt_BR": (wx.LANGUAGE_PORTUGUESE_BRAZILIAN,
-                  ("Portuguese (Brazilian)")),
+        "pt_BR": (wx.LANGUAGE_PORTUGUESE_BRAZILIAN, ("Portuguese (Brazilian)")),
         "ru_RU": (wx.LANGUAGE_RUSSIAN, ("Russian")),
         "es_ES": (wx.LANGUAGE_SPANISH, ("Spanish (Spain)")),
         "es_MX": (wx.LANGUAGE_SPANISH_MEXICAN, ("Spanish (Mexico)")),
@@ -53,8 +53,7 @@ else:
         "de_DE": (wx.LANGUAGE_GERMAN, ("German (Germany)")),
         "hu_HU": (wx.LANGUAGE_HUNGARIAN, ("Hungarian (Hungary)")),
         "it_IT": (wx.LANGUAGE_ITALIAN, ("Italian")),
-        "pt_BR": (wx.LANGUAGE_PORTUGUESE_BRAZILIAN,
-                  ("Portuguese (Brazilian)")),
+        "pt_BR": (wx.LANGUAGE_PORTUGUESE_BRAZILIAN, ("Portuguese (Brazilian)")),
         "ru_RU": (wx.LANGUAGE_RUSSIAN, ("Russian")),
         "es_ES": (wx.LANGUAGE_SPANISH, ("Spanish (Spain)")),
         "es_MX": (wx.LANGUAGE_SPANISH_MEXICAN, ("Spanish (Mexico)")),

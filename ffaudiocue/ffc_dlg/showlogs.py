@@ -27,6 +27,7 @@ This file is part of FFaudiocue.
 """
 
 import os
+
 import wx
 from pubsub import pub
 
@@ -62,17 +63,13 @@ class ShowLogs(wx.Dialog):
         )
         # ----------------------Layout----------------------#
         sizer_base = wx.BoxSizer(wx.VERTICAL)
-        self.log_select = wx.ListCtrl(
-            self, wx.ID_ANY, style=wx.LC_REPORT | wx.SUNKEN_BORDER | wx.LC_SINGLE_SEL
-        )
+        self.log_select = wx.ListCtrl(self, wx.ID_ANY, style=wx.LC_REPORT | wx.SUNKEN_BORDER | wx.LC_SINGLE_SEL)
         self.log_select.SetMinSize((700, 130))
         self.log_select.InsertColumn(0, _("Log file list"), width=500)
         sizer_base.Add(self.log_select, 0, wx.ALL | wx.EXPAND, 5)
         labtxt = wx.StaticText(self, label=_("Log messages"))
         sizer_base.Add(labtxt, 0, wx.ALL, 5)
-        self.textdata = wx.TextCtrl(
-            self, wx.ID_ANY, "", style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2
-        )
+        self.textdata = wx.TextCtrl(self, wx.ID_ANY, "", style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2)
         self.textdata.SetMinSize((700, 300))
 
         if get.appset["ostype"] == "Darwin":
@@ -125,9 +122,7 @@ class ShowLogs(wx.Dialog):
 
         """
         if not self.selected:
-            wx.MessageBox(
-                _("Select a log file"), "FFaudiocue - Information", wx.ICON_INFORMATION
-            )
+            wx.MessageBox(_("Select a log file"), "FFaudiocue - Information", wx.ICON_INFORMATION)
             return
 
         index = self.log_select.GetFocusedItem()
@@ -161,9 +156,7 @@ class ShowLogs(wx.Dialog):
         index = 0
         for files in os.listdir(self.dirlog):
             if os.path.basename(files) in ShowLogs.LOGNAMES:  # listed only
-                with open(
-                    os.path.join(self.dirlog, files), "r", encoding="utf8"
-                ) as log:
+                with open(os.path.join(self.dirlog, files), "r", encoding="utf8") as log:
                     self.logdata[files] = log.read()  # set value
                     self.log_select.InsertItem(index, files)
                 index += 1

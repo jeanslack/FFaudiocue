@@ -3,17 +3,19 @@
 # Porpose: Contains test cases for the utils.py object.
 # Rev: 15.June.2025
 
-import sys
 import os.path
+import sys
 import unittest
+
 
 PATH = os.path.realpath(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(PATH)))
 
 try:
-    from ffaudiocue.ffc_utils.utils import (detect_binaries,
-                                            get_codec_quality_items,
-                                            )
+    from ffaudiocue.ffc_utils.utils import (
+        detect_binaries,
+        get_codec_quality_items,
+    )
 except ImportError as error:
     sys.exit(error)
 

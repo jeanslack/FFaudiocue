@@ -26,19 +26,21 @@ This file is part of FFaudiocue.
    along with FFaudiocue.  If not, see <http://www.gnu.org/licenses/>.
 """
 
+import datetime
 import os
 import shutil
 import tempfile
-import datetime
+
 import wx
 import wx.lib.scrolledpanel as scrolled
-from pubsub import pub
 from ffcuesplitter.cuesplitter import FFCueSplitter
 from ffcuesplitter.utils import makeoutputdirs, remove_source_file, sanitize
-from ffaudiocue.ffc_utils.utils import get_codec_quality_items
-from ffaudiocue.ffc_threads.ffmpeg_processing import Processing
-from ffaudiocue.ffc_dlg.widget_utils import notification_area
+from pubsub import pub
+
 from ffaudiocue.ffc_dlg.list_warning import ListWarning
+from ffaudiocue.ffc_dlg.widget_utils import notification_area
+from ffaudiocue.ffc_threads.ffmpeg_processing import Processing
+from ffaudiocue.ffc_utils.utils import get_codec_quality_items
 
 
 def move_files_to_outputdir(outputdir, tmpdir):
@@ -131,9 +133,7 @@ class CueGui(wx.Panel):
         sizer_base.Add(sizer_div, 1, wx.EXPAND)
         boxoptions = wx.StaticBoxSizer(wx.StaticBox(self, wx.ID_ANY, ("")), wx.VERTICAL)
         sizer_div.Add(boxoptions, 0, wx.ALL | wx.EXPAND, 5)
-        boxlistctrl = wx.StaticBoxSizer(
-            wx.StaticBox(self, wx.ID_ANY, ("")), wx.VERTICAL
-        )
+        boxlistctrl = wx.StaticBoxSizer(wx.StaticBox(self, wx.ID_ANY, ("")), wx.VERTICAL)
         sizer_div.Add(boxlistctrl, 1, wx.ALL | wx.EXPAND, 5)
         boxoptions.Add((5, 5))
         panelscroll = scrolled.ScrolledPanel(
@@ -145,9 +145,7 @@ class CueGui(wx.Panel):
         )
         fgs1 = wx.BoxSizer(wx.VERTICAL)
         # fgs1.Add((5, 5))
-        self.lbl_formats = wx.StaticText(
-            panelscroll, wx.ID_ANY, label=_("Audio format:")
-        )
+        self.lbl_formats = wx.StaticText(panelscroll, wx.ID_ANY, label=_("Audio format:"))
         fgs1.Add(self.lbl_formats, 0, wx.ALL | wx.EXPAND, 5)
         self.cmbx_formats = wx.ComboBox(
             panelscroll,
@@ -158,9 +156,7 @@ class CueGui(wx.Panel):
         )
         fgs1.Add(self.cmbx_formats, 0, wx.ALL | wx.EXPAND, 5)
         self.cmbx_formats.SetSelection(1)
-        self.lbl_quality = wx.StaticText(
-            panelscroll, wx.ID_ANY, label=_("Quality/Bitrate:")
-        )
+        self.lbl_quality = wx.StaticText(panelscroll, wx.ID_ANY, label=_("Quality/Bitrate:"))
         fgs1.Add(self.lbl_quality, 0, wx.ALL | wx.EXPAND, 5)
 
         items = get_codec_quality_items(self.cmbx_formats.GetValue())
@@ -186,9 +182,7 @@ class CueGui(wx.Panel):
             name=wx.StaticLineNameStr,
         )
         fgs1.Add(line1, 0, wx.ALL | wx.EXPAND, 10)
-        lbl_outdir = wx.StaticText(
-            panelscroll, wx.ID_ANY, label=_("Audio track destination:")
-        )
+        lbl_outdir = wx.StaticText(panelscroll, wx.ID_ANY, label=_("Audio track destination:"))
         fgs1.Add(lbl_outdir, 0, wx.ALL | wx.EXPAND, 5)
         msg = _("Same as input file")
         self.ckbx_samedest = wx.CheckBox(panelscroll, wx.ID_ANY, msg)
@@ -233,9 +227,7 @@ class CueGui(wx.Panel):
         panelscroll.SetupScrolling()
 
         # -------------listctrl
-        self.tracklist = wx.ListCtrl(
-            self, wx.ID_ANY, style=wx.LC_REPORT | wx.SUNKEN_BORDER | wx.LC_SINGLE_SEL
-        )
+        self.tracklist = wx.ListCtrl(self, wx.ID_ANY, style=wx.LC_REPORT | wx.SUNKEN_BORDER | wx.LC_SINGLE_SEL)
         boxlistctrl.Add(self.tracklist, 1, wx.ALL | wx.EXPAND, 5)
         self.tracklist.InsertColumn(0, (_("Track")), width=60)
         self.tracklist.InsertColumn(1, (_("Author")), width=130)
@@ -246,9 +238,7 @@ class CueGui(wx.Panel):
         sizer_cuefile = wx.BoxSizer(wx.HORIZONTAL)
         sizer_base.Add(sizer_cuefile, 0, wx.EXPAND | wx.ALL, 5)
         self.btn_import = wx.Button(self, wx.ID_OPEN, "...", size=(35, -1))
-        self.txt_path_cue = wx.TextCtrl(
-            self, wx.ID_ANY, "*.cue", style=wx.TE_PROCESS_ENTER | wx.TE_READONLY
-        )
+        self.txt_path_cue = wx.TextCtrl(self, wx.ID_ANY, "*.cue", style=wx.TE_PROCESS_ENTER | wx.TE_READONLY)
         sizer_cuefile.Add(self.txt_path_cue, 1, wx.RIGHT | wx.EXPAND, 2)
         sizer_cuefile.Add(
             self.btn_import,
@@ -263,9 +253,7 @@ class CueGui(wx.Panel):
         sizer_cenc.Add(self.ckbx_charsenc, 0, wx.LEFT | wx.CENTRE, 2)
         self.ckbx_charsenc.Disable()
 
-        self.txt_charsenc = wx.TextCtrl(
-            self, wx.ID_ANY, "auto", style=wx.TE_PROCESS_ENTER, size=(170, -1)
-        )
+        self.txt_charsenc = wx.TextCtrl(self, wx.ID_ANY, "auto", style=wx.TE_PROCESS_ENTER, size=(170, -1))
         self.txt_charsenc.Disable()
         sizer_cenc.Add(self.txt_charsenc, 0, wx.LEFT | wx.CENTRE, 2)
 
@@ -429,25 +417,14 @@ class CueGui(wx.Panel):
         """
         Audio format selection
         """
-        items = get_codec_quality_items(self.cmbx_formats.GetValue())
+        aformat = self.cmbx_formats.GetValue()
+        items = get_codec_quality_items(aformat)
         self.cmbx_quality.Clear()
         self.cmbx_quality.Append(
             (list(items.keys())),
         )
-        if self.cmbx_formats.GetValue() == "wav":
-            self.cmbx_quality.SetSelection(0)
-
-        elif self.cmbx_formats.GetValue() == "flac":
-            self.cmbx_quality.SetSelection(6)
-
-        elif self.cmbx_formats.GetValue() == "opus":
-            self.cmbx_quality.SetSelection(6)
-
-        elif self.cmbx_formats.GetValue() == "mp3":
-            self.cmbx_quality.SetSelection(3)
-
-        elif self.cmbx_formats.GetValue() == "ogg":
-            self.cmbx_quality.SetSelection(5)
+        diz = {"wav": 0, "flac": 6, "opus": 6, "mp3": 3, "ogg": 5}
+        self.cmbx_quality.SetSelection(diz[aformat])
 
     # -----------------------------------------------------------------#
 
@@ -536,9 +513,7 @@ class CueGui(wx.Panel):
         if self.ckbx_codec_copy.IsChecked():
             src = os.path.splitext(self.data.audiosource)[1]
             if src in (".flac", ".FLAC"):
-                wx.MessageBox(
-                    f"{msg}", "FFaudiocue- Information", wx.ICON_INFORMATION, self
-                )
+                wx.MessageBox(f"{msg}", "FFaudiocue- Information", wx.ICON_INFORMATION, self)
             self.data.kwargs["ffmpeg_add_params"] = "-c copy"
         else:
             self.data.kwargs["outputformat"] = self.cmbx_formats.GetValue()
@@ -623,15 +598,13 @@ class CueGui(wx.Panel):
         incompatibility in the arguments passed to the FFmpeg
         command.
         """
-        if not status == 0:
+        if status != 0:
             self.error = True
             return
 
         secs = round(int(output.split("=")[1]) / 1_000_000)
         percent = secs / round(duration) * 100
-        msg = _("Processing... File number: {} | Status Progress: {}%").format(
-            track, round(percent)
-        )
+        msg = _("Processing... File number: {} | Status Progress: {}%").format(track, round(percent))
         self.barprog.SetValue(round(percent))
         self.parent.statusbar_msg(msg, bgrd="BLACK", fgrd="GREEN YELLOW")
 
@@ -669,16 +642,10 @@ class CueGui(wx.Panel):
             )
         else:
             makeoutputdirs(self.data.kwargs["outputdir"])  # if doesn't exists
-            ret = move_files_to_outputdir(
-                self.data.kwargs["outputdir"], self.data.kwargs["tempdir"]
-            )
+            ret = move_files_to_outputdir(self.data.kwargs["outputdir"], self.data.kwargs["tempdir"])
             if ret == "cancelled":
-                self.parent.statusbar_msg(
-                    _("FAILED: Operation cancelled"), "YELLOW", "BLACK"
-                )
-                notification_area(
-                    _("FAILED!"), _("Operation canceled by user"), wx.ICON_WARNING
-                )
+                self.parent.statusbar_msg(_("FAILED: Operation cancelled"), "YELLOW", "BLACK")
+                notification_area(_("FAILED!"), _("Operation canceled by user"), wx.ICON_WARNING)
                 self.barprog.SetValue(0)
                 self.reset_gui()
                 return
@@ -687,16 +654,13 @@ class CueGui(wx.Panel):
                 wx.MessageBox(str(ret), "FFaudiocue - Error", wx.ICON_ERROR, self)
                 self.barprog.SetValue(0)
                 self.reset_gui()
-                self.parent.statusbar_msg(_(f"ERROR: {str(ret)}"), "RED", "WHITE")
+                self.parent.statusbar_msg(_(f"ERROR: {ret}"), "RED", "WHITE")
                 return
 
             if self.ckbx_removesrc.IsChecked():
                 cuef = self.data.kwargs["filename"]
                 audf = self.data.audiosource
-                msg = _(
-                    "Do you really want to delete the following "
-                    "source files?\n\n«{0}»\n«{1}»"
-                ).format(cuef, audf)
+                msg = _("Do you really want to delete the following source files?\n\n«{0}»\n«{1}»").format(cuef, audf)
                 dlg = wx.MessageDialog(
                     self,
                     msg,

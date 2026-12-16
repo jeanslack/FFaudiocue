@@ -3,9 +3,10 @@
 # Porpose: Contains test cases for the FFaudiocue object.
 # Rev: June.15.2025
 
-import sys
 import os.path
+import sys
 import unittest
+
 
 if sys.version_info[0] != 3:
     sys.exit('\nERROR: You are using an unsupported version of Python. '

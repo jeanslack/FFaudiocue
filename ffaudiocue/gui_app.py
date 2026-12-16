@@ -24,22 +24,27 @@ This file is part of FFaudiocue.
     You should have received a copy of the GNU General Public License
     along with FFaudiocue.  If not, see <http://www.gnu.org/licenses/>.
 """
+
+import builtins
+import contextlib
 import os
 import sys
 from shutil import which
-import builtins
+
 import wx
-try:
-    from wx.svg import SVGimage
-except ModuleNotFoundError:
-    pass
+
+
+with contextlib.suppress(ModuleNotFoundError):
+    from wx.svg import SVGimage  # noqa: F401
+
+from ffaudiocue.ffc_sys import app_const as appC
 from ffaudiocue.ffc_sys.argparser import arguments
 from ffaudiocue.ffc_sys.settings_manager import DataSource  # data
-from ffaudiocue.ffc_sys import app_const as appC
 from ffaudiocue.ffc_utils.utils import del_filecontents
 
+
 # add translation macro to builtin similar to what gettext does
-builtins.__dict__['_'] = wx.GetTranslation
+builtins.__dict__["_"] = wx.GetTranslation
 
 
 class CuesplitterGUI(wx.App):
@@ -63,45 +68,49 @@ class CuesplitterGUI(wx.App):
 
         """
         self.locale = None
-        self.appset = {'DISPLAY_SIZE': None,
-                       'GETLANG': None,
-                       # short name for the locale
-                       'SUPP_LANGs': ['it_IT', 'en_EN', 'ru_RU'],
-                       # supported help langs
-                       }
+        self.appset = {
+            "DISPLAY_SIZE": None,
+            "GETLANG": None,
+            # short name for the locale
+            "SUPP_LANGs": ["it_IT", "en_EN", "ru_RU"],
+            # supported help langs
+        }
         self.data = DataSource(kwargs)  # instance data
         self.appset.update(self.data.get_configuration())  # data system
         self.iconset = None
 
         wx.App.__init__(self, redirect, filename)  # constructor
         wx.SystemOptions.SetOption("osx.openfiledialog.always-show-types", "1")
+
     # -------------------------------------------------------------------
 
     def OnInit(self):
         """Bootstrap interface."""
 
-        if self.appset.get('ERROR'):
-            wx.MessageBox(f"FATAL: {self.appset['ERROR']}\n\nSorry, unable to "
-                          f"continue..", 'FFaudiocue - ERROR',
-                          wx.ICON_STOP)
+        if self.appset.get("ERROR"):
+            wx.MessageBox(
+                f"FATAL: {self.appset['ERROR']}\n\nSorry, unable to continue..", "FFaudiocue - ERROR", wx.ICON_STOP
+            )
             return False
 
-        self.appset['DISPLAY_SIZE'] = wx.GetDisplaySize()  # get monitor res
-        self.iconset = self.data.icons_set(self.appset['icontheme'])
+        self.appset["DISPLAY_SIZE"] = wx.GetDisplaySize()  # get monitor res
+        self.iconset = self.data.icons_set(self.appset["icontheme"])
 
         # locale
-        wx.Locale.AddCatalogLookupPathPrefix(self.appset['localepath'])
-        self.update_language(self.appset['locale_name'])
+        wx.Locale.AddCatalogLookupPathPrefix(self.appset["localepath"])
+        self.update_language(self.appset["locale_name"])
 
         if self.check_ffmpeg():
-            self.wizard(self.iconset['ffaudiocue'])
+            self.wizard(self.iconset["ffaudiocue"])
             return True
 
         from ffaudiocue.ffc_main.main_frame import MainFrame
+
         main_frame = MainFrame()
         main_frame.Show()
         self.SetTopWindow(main_frame)
         return True
+
     # -------------------------------------------------------------------
 
     def check_ffmpeg(self):
@@ -111,10 +120,11 @@ class CuesplitterGUI(wx.App):
         one of the executables doesn't have execute permission.
         Returns None otherwise.
         """
-        for link in [self.appset['ffmpeg_cmd'], self.appset['ffprobe_cmd']]:
+        for link in [self.appset["ffmpeg_cmd"], self.appset["ffprobe_cmd"]]:
             if not which(link, mode=os.F_OK | os.X_OK, path=None):
                 return True
         return None
+
     # -------------------------------------------------------------------
 
     def wizard(self, wizardicon):
@@ -122,10 +132,12 @@ class CuesplitterGUI(wx.App):
         Shows dialog to setup the application on initial start-up.
         """
         from ffaudiocue.ffc_dlg.wizard_dlg import Wizard
+
         main_frame = Wizard(wizardicon)
         main_frame.Show()
         self.SetTopWindow(main_frame)
         return True
+
     # -------------------------------------------------------------------
 
     def update_language(self, lang=None):
@@ -152,10 +164,11 @@ class CuesplitterGUI(wx.App):
 
         if self.locale.IsOk():
             self.locale.AddCatalog(appC.langDomain)
-            self.appset['GETLANG'] = self.locale.GetName()
+            self.appset["GETLANG"] = self.locale.GetName()
         else:
             self.locale = None
-            self.appset['GETLANG'] = "en_US"
+            self.appset["GETLANG"] = "en_US"
+
     # -------------------------------------------------------------------
 
     def OnExit(self):
@@ -164,8 +177,8 @@ class CuesplitterGUI(wx.App):
         The ideal place to run the last few things before completely
         exiting the application, eg. delete temporary files etc.
         """
-        if self.appset['clearlogfiles'] is True:
-            logdir = self.appset['logdir']
+        if self.appset["clearlogfiles"] is True:
+            logdir = self.appset["logdir"]
             if os.path.exists(logdir):
                 flist = os.listdir(logdir)
                 if flist:
@@ -174,17 +187,19 @@ class CuesplitterGUI(wx.App):
                         try:
                             del_filecontents(logfile)
                         except Exception as err:
-                            wx.MessageBox(_("Unexpected error while "
-                                            "deleting file contents:\n\n"
-                                            "{0}").format(err),
-                                          'FFaudiocue - ERROR', wx.ICON_STOP)
+                            wx.MessageBox(
+                                _("Unexpected error while deleting file contents:\n\n{0}").format(err),
+                                "FFaudiocue - ERROR",
+                                wx.ICON_STOP,
+                            )
                             return False
 
-        if self.appset['auto-restart-app']:
-            auto_restart(self.appset['app'], self.appset['make_portable'])
+        if self.appset["auto-restart-app"]:
+            auto_restart(self.appset["app"], self.appset["make_portable"])
             return True
 
         return True
+
     # -------------------------------------------------------------------
 
 
@@ -197,19 +212,19 @@ def auto_restart(apptype, portmode):
     it is disabled using the Python interpreter (interactive
     mode).
     """
-    if not ''.join(sys.argv) or sys.argv[0].startswith('-'):
+    if not "".join(sys.argv) or sys.argv[0].startswith("-"):
         sys.exit()
 
-    if apptype == 'pyinstaller':
-        wx.Execute(f'{sys.executable}', flags=wx.EXEC_SYNC)
+    if apptype == "pyinstaller":
+        wx.Execute(f"{sys.executable}", flags=wx.EXEC_SYNC)
     else:
-        makeportable = '' if not portmode else fr'--make-portable "{portmode}"'
+        makeportable = "" if not portmode else rf'--make-portable "{portmode}"'
 
-        if os.path.basename(sys.argv[0]) == 'launcher':
-            cmdargs = f'{sys.executable} {sys.argv[0]} {makeportable}'
+        if os.path.basename(sys.argv[0]) == "launcher":
+            cmdargs = f"{sys.executable} {sys.argv[0]} {makeportable}"
         else:
-            cmdargs = f'{sys.argv[0]} {makeportable}'
-        wx.Execute(f'{cmdargs}', flags=wx.EXEC_SYNC)
+            cmdargs = f"{sys.argv[0]} {makeportable}"
+        wx.Execute(f"{cmdargs}", flags=wx.EXEC_SYNC)
 
 
 def main():
@@ -217,10 +232,7 @@ def main():
     Without arguments starts the wx.App mainloop
     instead to print output to console.
     """
-    if not sys.argv[1:]:
-        kwargs = {'make_portable': None}
-    else:
-        kwargs = arguments()
+    kwargs = {"make_portable": None} if not sys.argv[1:] else arguments()
 
     app = CuesplitterGUI(redirect=False, **kwargs)
     app.MainLoop()

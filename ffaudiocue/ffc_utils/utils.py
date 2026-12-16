@@ -24,10 +24,11 @@ This file is part of FFaudiocue.
    You should have received a copy of the GNU General Public License
    along with FFaudiocue.  If not, see <http://www.gnu.org/licenses/>.
 """
-import subprocess
+
+import os
 import platform
 import shutil
-import os
+import subprocess
 
 
 def open_default_application(pathname):
@@ -41,7 +42,7 @@ def open_default_application(pathname):
 
     Return error if any error, None otherwise.
     """
-    if platform.system() == 'Windows':
+    if platform.system() == "Windows":
         try:
             os.startfile(os.path.realpath(pathname))
         except FileNotFoundError as error:
@@ -49,16 +50,15 @@ def open_default_application(pathname):
 
         return None
 
-    if platform.system() == "Darwin":
-        cmd = ['open', pathname]
-    else:  # Linux, FreeBSD or any supported
-        cmd = ['xdg-open', pathname]
+    cmd = ["open", pathname] if platform.system() == "Darwin" else ["xdg-open", pathname]
     try:
-        subprocess.run(cmd, check=True, shell=False, encoding='utf-8')
+        subprocess.run(cmd, check=True, shell=False, encoding="utf-8")
     except subprocess.CalledProcessError as error:
         return str(error)
 
     return None
+
+
 # ------------------------------------------------------------------------
 
 
@@ -67,53 +67,59 @@ def get_codec_quality_items(_format_):
     Given an audio format, it returns the corresponding
     audio compression references,if available.
     """
-    qualities = {'wav': {"Auto": ""},
-                 'flac': {"Auto": "",
-                          "very high quality": "-compression_level 0",
-                          "quality 1": "-compression_level 1",
-                          "quality 2": "-compression_level 2",
-                          "quality 3": "-compression_level 3",
-                          "quality 4": "-compression_level 4",
-                          "Standard quality": "-compression_level 5",
-                          "quality 6": "-compression_level 6",
-                          "quality 7": "-compression_level 7",
-                          "low quality": "-compression_level 8"
-                          },
-                 'ogg': {"Auto": "",
-                         "very poor quality": "-aq 1",
-                         "VBR 92 kbit/s": "-aq 2",
-                         "VBR 128 kbit/s": "-aq 3",
-                         "VBR 160 kbit/s": "-aq 4",
-                         "VBR 175 kbit/s": "-aq 5",
-                         "VBR 192 kbit/s": "-aq 6",
-                         "VBR 220 kbit/s": "-aq 7",
-                         "VBR 260 kbit/s": "-aq 8",
-                         "VBR 320 kbit/s": "-aq 9",
-                         "very good quality": "-aq 10"
-                         },
-                 'opus': {"Auto": "",
-                          "low quality 0": "-compression_level 0",
-                          "low quality 1": "-compression_level 1",
-                          "quality 2": "-compression_level 2",
-                          "quality 3": "-compression_level 3",
-                          "quality 4": "-compression_level 4",
-                          "medium quality 5": "-compression_level 5",
-                          "quality 6": "-compression_level 6",
-                          "quality 7": "-compression_level 7",
-                          "quality 8": "-compression_level 8",
-                          "high quality 9": "-compression_level 9",
-                          "highest quality 10 (default)":
-                          "-compression_level 10",
-                          },
-                 'mp3': {"Auto": "",
-                         "VBR 128 kbit/s (low quality)": "-b:a 128k",
-                         "VBR 160 kbit/s": "-b:a 160k",
-                         "VBR 192 kbit/s": "-b:a 192k",
-                         "VBR 260 kbit/s": "-b:a 260k",
-                         "CBR 320 kbit/s (very good quality)": "-b:a 320k"
-                         }
-                 }
+    qualities = {
+        "wav": {"Auto": ""},
+        "flac": {
+            "Auto": "",
+            "very high quality": "-compression_level 0",
+            "quality 1": "-compression_level 1",
+            "quality 2": "-compression_level 2",
+            "quality 3": "-compression_level 3",
+            "quality 4": "-compression_level 4",
+            "Standard quality": "-compression_level 5",
+            "quality 6": "-compression_level 6",
+            "quality 7": "-compression_level 7",
+            "low quality": "-compression_level 8",
+        },
+        "ogg": {
+            "Auto": "",
+            "very poor quality": "-aq 1",
+            "VBR 92 kbit/s": "-aq 2",
+            "VBR 128 kbit/s": "-aq 3",
+            "VBR 160 kbit/s": "-aq 4",
+            "VBR 175 kbit/s": "-aq 5",
+            "VBR 192 kbit/s": "-aq 6",
+            "VBR 220 kbit/s": "-aq 7",
+            "VBR 260 kbit/s": "-aq 8",
+            "VBR 320 kbit/s": "-aq 9",
+            "very good quality": "-aq 10",
+        },
+        "opus": {
+            "Auto": "",
+            "low quality 0": "-compression_level 0",
+            "low quality 1": "-compression_level 1",
+            "quality 2": "-compression_level 2",
+            "quality 3": "-compression_level 3",
+            "quality 4": "-compression_level 4",
+            "medium quality 5": "-compression_level 5",
+            "quality 6": "-compression_level 6",
+            "quality 7": "-compression_level 7",
+            "quality 8": "-compression_level 8",
+            "high quality 9": "-compression_level 9",
+            "highest quality 10 (default)": "-compression_level 10",
+        },
+        "mp3": {
+            "Auto": "",
+            "VBR 128 kbit/s (low quality)": "-b:a 128k",
+            "VBR 160 kbit/s": "-b:a 160k",
+            "VBR 192 kbit/s": "-b:a 192k",
+            "VBR 260 kbit/s": "-b:a 260k",
+            "CBR 320 kbit/s (very good quality)": "-b:a 320k",
+        },
+    }
     return qualities[_format_]
+
+
 # ------------------------------------------------------------------------
 
 
@@ -143,13 +149,15 @@ def del_filecontents(filename):
     |    Point in the end    |      |      |      |      |  +   |  +   |
 
     """
-    with open(filename, "r+", encoding='utf8') as fname:
+    with open(filename, "r+", encoding="utf8") as fname:
         content = fname.read()
         if content:
             fname.flush()  # clear previous content readed
             fname.seek(0)  # it places the file pointer to position 0
             fname.write("")
             fname.truncate()  # truncates the file to the current file point.
+
+
 # ------------------------------------------------------------------#
 
 
@@ -177,5 +185,5 @@ def detect_binaries(name, extradir=None):
     if extradir:  # check onto extradir
         execpath = os.path.join(extradir, "bin", name)
         if os.path.isfile(execpath):
-            return 'provided', execpath
-    return 'not installed', None
+            return "provided", execpath
+    return "not installed", None

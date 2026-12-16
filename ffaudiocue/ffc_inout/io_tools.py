@@ -24,8 +24,10 @@ This file is part of FFaudiocue.
    You should have received a copy of the GNU General Public License
    along with FFaudiocue.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 import requests
 import wx
+
 from ffaudiocue.ffc_utils.utils import open_default_application
 
 
@@ -35,8 +37,9 @@ def openpath(where):
     """
     ret = open_default_application(where)
     if ret:
-        wx.MessageBox(ret, _('FFaudiocue - Error'),
-                      wx.ICON_ERROR, None)
+        wx.MessageBox(ret, _("FFaudiocue - Error"), wx.ICON_ERROR, None)
+
+
 # -------------------------------------------------------------------------#
 
 
@@ -53,15 +56,17 @@ def get_github_releases(url, keyname):
         response = requests.get(url, timeout=20)
         not_found = None, None
     except Exception as err:
-        not_found = 'request error:', err
+        not_found = "request error:", err
     else:
         try:
             version = response.json()[f"{keyname}"]
         except Exception as err:
-            not_found = 'response error:', err
+            not_found = "response error:", err
 
     if not_found[0]:
         return not_found
 
     return version, None
+
+
 # --------------------------------------------------------------------------#

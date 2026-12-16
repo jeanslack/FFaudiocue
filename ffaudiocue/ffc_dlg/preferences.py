@@ -27,11 +27,13 @@ This file is part of FFaudiocue.
 """
 import os
 import sys
+
 import wx
-from ffaudiocue.ffc_sys.app_const import supLang
-from ffaudiocue.ffc_utils.utils import detect_binaries
-from ffaudiocue.ffc_sys.settings_manager import ConfigManager
+
 from ffaudiocue.ffc_inout import io_tools
+from ffaudiocue.ffc_sys.app_const import supLang
+from ffaudiocue.ffc_sys.settings_manager import ConfigManager
+from ffaudiocue.ffc_utils.utils import detect_binaries
 
 
 class SetUp(wx.Dialog):
@@ -454,12 +456,11 @@ class SetUp(wx.Dialog):
                            f"All files (*.*)|*.*",
                            wx.FD_OPEN | wx.FD_FILE_MUST_EXIST) as fdlg:
 
-            if fdlg.ShowModal() == wx.ID_OK:
-                if os.path.basename(fdlg.GetPath()) == self.ffmpeg:
-                    self.txtctrl_ffmpeg.Clear()
-                    getpath = self.appdata['getpath'](fdlg.GetPath())
-                    self.txtctrl_ffmpeg.write(getpath)
-                    self.settings['ffmpeg_cmd'] = getpath
+            if fdlg.ShowModal() == wx.ID_OK and os.path.basename(fdlg.GetPath()) == self.ffmpeg:
+                self.txtctrl_ffmpeg.Clear()
+                getpath = self.appdata['getpath'](fdlg.GetPath())
+                self.txtctrl_ffmpeg.write(getpath)
+                self.settings['ffmpeg_cmd'] = getpath
     # --------------------------------------------------------------------#
 
     def exec_ffprobe(self, event):
@@ -495,12 +496,11 @@ class SetUp(wx.Dialog):
                            f"All files (*.*)|*.*",
                            wx.FD_OPEN | wx.FD_FILE_MUST_EXIST) as fdlg:
 
-            if fdlg.ShowModal() == wx.ID_OK:
-                if os.path.basename(fdlg.GetPath()) == self.ffprobe:
-                    self.txtctrl_ffprobe.Clear()
-                    getpath = self.appdata['getpath'](fdlg.GetPath())
-                    self.txtctrl_ffprobe.write(getpath)
-                    self.settings['ffprobe_cmd'] = getpath
+            if fdlg.ShowModal() == wx.ID_OK and os.path.basename(fdlg.GetPath()) == self.ffprobe:
+                self.txtctrl_ffprobe.Clear()
+                getpath = self.appdata["getpath"](fdlg.GetPath())
+                self.txtctrl_ffprobe.write(getpath)
+                self.settings["ffprobe_cmd"] = getpath
     # --------------------------------------------------------------------#
 
     def on_iconthemes(self, event):

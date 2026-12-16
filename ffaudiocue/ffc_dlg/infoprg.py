@@ -24,16 +24,11 @@ This file is part of FFaudiocue.
    You should have received a copy of the GNU General Public License
    along with FFaudiocue.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 import wx
 import wx.adv
-from ffaudiocue.ffc_sys.about_app import (COPYRIGHT,
-                                          RELNAME,
-                                          AUTHOR,
-                                          WEBSITE,
-                                          LICENSE,
-                                          MAIL,
-                                          VERSION
-                                          )
+
+from ffaudiocue.ffc_sys.about_app import AUTHOR, COPYRIGHT, LICENSE, MAIL, RELNAME, VERSION, WEBSITE
 
 
 def info_gui(parent, prg_icon):
@@ -45,10 +40,9 @@ def info_gui(parent, prg_icon):
     infoprg = wx.adv.AboutDialogInfo()
     infoprg.SetIcon(wx.Icon(prg_icon, type=wx.BITMAP_TYPE_PNG))
     infoprg.SetName(RELNAME)
-    infoprg.SetVersion(f'{VERSION}')
-    infoprg.SetDescription(_("Official GUI to FFcuesplitter for audio CDs "
-                             "images extracting."))
-    infoprg.SetCopyright(f'Copyleft {COPYRIGHT} {AUTHOR}')
+    infoprg.SetVersion(f"{VERSION}")
+    infoprg.SetDescription(_("Official GUI to FFcuesplitter for audio CDs images extracting."))
+    infoprg.SetCopyright(f"Copyleft {COPYRIGHT} {AUTHOR}")
     infoprg.SetWebSite(WEBSITE)
     infoprg.SetLicence(LICENSE)
     infoprg.AddDeveloper(f"{AUTHOR} <{MAIL}>")
@@ -56,7 +50,6 @@ def info_gui(parent, prg_icon):
     infoprg.AddTranslator(f"{AUTHOR} <{MAIL}> (it_IT)")
     infoprg.AddTranslator("ChourS <ChourS2008@yandex.ru> (ru_RU)")
     # info.AddTranslator("Nestor Blanco <random@mail.es> (es_ES)")
-    infoprg.SetArtists(
-        [(f"{AUTHOR} <{MAIL}>")])
+    infoprg.SetArtists([(f"{AUTHOR} <{MAIL}>")])
     wx.adv.AboutBox(infoprg)
     # event.Skip()

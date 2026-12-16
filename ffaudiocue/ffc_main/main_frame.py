@@ -29,19 +29,19 @@ This file is part of FFaudiocue.
 import os
 import sys
 import webbrowser
+
 import wx
 from pubsub import pub
-from ffaudiocue.ffc_utils.get_bmpfromsvg import get_bmp
-from ffaudiocue.ffc_dlg import preferences
-from ffaudiocue.ffc_dlg import infoprg
+
+from ffaudiocue.ffc_dlg import check_new_version, infoprg, preferences
 from ffaudiocue.ffc_dlg.cd_datacue import Cue_CD_Info
-from ffaudiocue.ffc_dlg.track_tag import TrackTag
-from ffaudiocue.ffc_dlg import check_new_version
 from ffaudiocue.ffc_dlg.showlogs import ShowLogs
-from ffaudiocue.ffc_panels import cuesplitter_panel
+from ffaudiocue.ffc_dlg.track_tag import TrackTag
 from ffaudiocue.ffc_inout import io_tools
+from ffaudiocue.ffc_panels import cuesplitter_panel
 from ffaudiocue.ffc_sys.about_app import VERSION
 from ffaudiocue.ffc_sys.settings_manager import ConfigManager
+from ffaudiocue.ffc_utils.get_bmpfromsvg import get_bmp
 
 
 class MainFrame(wx.Frame):
@@ -175,11 +175,7 @@ class MainFrame(wx.Frame):
         """
         if self.gui_panel.thread_type is not None:
             wx.MessageBox(
-                _(
-                    "There are still active windows with running "
-                    "processes, make sure you finish your work "
-                    "before exit."
-                ),
+                _("There are still active windows with running processes, make sure you finish your work before exit."),
                 _("FFaudiocue - Warning"),
                 wx.ICON_WARNING,
                 self,
@@ -198,28 +194,23 @@ class MainFrame(wx.Frame):
         """
         if self.gui_panel.thread_type is not None:
             wx.MessageBox(
-                _(
-                    "There are still active windows with running "
-                    "processes, make sure you finish your work "
-                    "before exit."
-                ),
+                _("There are still active windows with running processes, make sure you finish your work before exit."),
                 _("FFaudiocue - Warning"),
                 wx.ICON_WARNING,
                 self,
             )
             return
 
-        if self.appdata["warnexiting"]:
-            if (
-                wx.MessageBox(
-                    _("Are you sure you want to exit the application?"),
-                    _("FFaudiocue - Confirm"),
-                    wx.ICON_QUESTION | wx.CANCEL | wx.YES_NO,
-                    self,
-                )
-                != wx.YES
-            ):
-                return
+        if self.appdata["warnexiting"] and (
+            wx.MessageBox(
+                _("Are you sure you want to exit the application?"),
+                _("FFaudiocue - Confirm"),
+                wx.ICON_QUESTION | wx.CANCEL | wx.YES_NO,
+                self,
+            )
+            != wx.YES
+        ):
+            return
 
         self.write_option_before_exit()
         self.destroy_orphaned_window()
@@ -258,9 +249,7 @@ class MainFrame(wx.Frame):
         notepad = fileButton.Append(wx.ID_ANY, dscrp[0], dscrp[1])
 
         fileButton.AppendSeparator()
-        exititem = fileButton.Append(
-            wx.ID_EXIT, _("Exit\tCtrl+Q"), _("Quit application")
-        )
+        exititem = fileButton.Append(wx.ID_EXIT, _("Exit\tCtrl+Q"), _("Quit application"))
         self.menu_bar.Append(fileButton, _("File"))
 
         self.Bind(wx.EVT_MENU, self.opencue, fold_cue)
@@ -271,9 +260,7 @@ class MainFrame(wx.Frame):
 
         # ------------------ Edit menu
         editButton = wx.Menu()
-        self.setupItem = editButton.Append(
-            wx.ID_PREFERENCES, _("Preferences\tCtrl+P"), _("Application preferences")
-        )
+        self.setupItem = editButton.Append(wx.ID_PREFERENCES, _("Preferences\tCtrl+P"), _("Application preferences"))
         self.menu_bar.Append(editButton, _("Edit"))
 
         self.Bind(wx.EVT_MENU, self.on_setup, self.setupItem)
@@ -289,10 +276,7 @@ class MainFrame(wx.Frame):
         help_button.AppendSeparator()
         dscrp = (
             _("Check for newer version"),
-            _(
-                "Checks for the latest FFaudiocue version at "
-                "<https://github.com/jeanslack/FFaudiocue>"
-            ),
+            _("Checks for the latest FFaudiocue version at <https://github.com/jeanslack/FFaudiocue>"),
         )
         checkitem = help_button.Append(wx.ID_ANY, dscrp[0], dscrp[1])
         help_button.AppendSeparator()
@@ -424,9 +408,7 @@ class MainFrame(wx.Frame):
         if new_vers > this_vers:
             msg = _("A new release is available - v.{0}\n").format(vers)
         elif this_vers > new_vers:
-            msg = _(
-                "You are using a development version that has not yet been released!\n"
-            )
+            msg = _("You are using a development version that has not yet been released!\n")
         else:
             msg = _("Congratulation! You are already using the latest version.\n")
         dlg = check_new_version.CheckNewVersion(self, msg, vers, this)
@@ -512,9 +494,7 @@ class MainFrame(wx.Frame):
         # self.toolbar.AddSeparator()
         # self.toolbar.AddStretchableSpace()
         tip = _("View or Edit selected track tag")
-        self.btn_trackinfo = self.toolbar.AddTool(
-            14, _("Tag"), bmptrkinfo, tip, wx.ITEM_NORMAL
-        )
+        self.btn_trackinfo = self.toolbar.AddTool(14, _("Tag"), bmptrkinfo, tip, wx.ITEM_NORMAL)
         # self.toolbar.AddSeparator()
         tip = _("Audio CD informations and file properties")
         self.btn_cdinfo = self.toolbar.AddTool(
@@ -527,18 +507,12 @@ class MainFrame(wx.Frame):
         # self.toolbar.AddStretchableSpace()
         self.toolbar.AddSeparator()
         tip = _("Start extracting audio tracks")
-        self.start_splitting = self.toolbar.AddTool(
-            12, _("Start"), bmpsplit, tip, wx.ITEM_NORMAL
-        )
+        self.start_splitting = self.toolbar.AddTool(12, _("Start"), bmpsplit, tip, wx.ITEM_NORMAL)
         tip = _("Stop all operations")
-        self.stop_splitting = self.toolbar.AddTool(
-            13, _("Abort"), bmpstop, tip, wx.ITEM_NORMAL
-        )
+        self.stop_splitting = self.toolbar.AddTool(13, _("Abort"), bmpstop, tip, wx.ITEM_NORMAL)
         self.toolbar.AddSeparator()
         tip = _("Program setup")
-        btn_setup = self.toolbar.AddTool(
-            5, _("Preferences"), bmpsetup, tip, wx.ITEM_NORMAL
-        )
+        btn_setup = self.toolbar.AddTool(5, _("Preferences"), bmpsetup, tip, wx.ITEM_NORMAL)
         tip = _("View logs")
         log = self.toolbar.AddTool(4, _("Logs"), bmplog, tip, wx.ITEM_NORMAL)
         # self.toolbar.AddStretchableSpace()
@@ -645,20 +619,17 @@ class MainFrame(wx.Frame):
             if set_up.ShowModal() == wx.ID_OK:
                 changes = set_up.getvalue()
                 self.gui_panel.txt_out.SetValue(self.appdata["destination"])
-                if [x for x in changes if x is False]:
-                    if (
-                        wx.MessageBox(
-                            _(
-                                "{0}\n\nDo you want to restart the application now?"
-                            ).format(msg),
-                            _("FFaudiocue - Confirm"),
-                            wx.ICON_QUESTION | wx.CANCEL | wx.YES_NO,
-                            self,
-                        )
-                        == wx.YES
-                    ):
-                        self.appdata["auto-restart-app"] = True
-                        self.on_Kill()
+                if [x for x in changes if x is False] and (
+                    wx.MessageBox(
+                        _("{0}\n\nDo you want to restart the application now?").format(msg),
+                        _("FFaudiocue - Confirm"),
+                        wx.ICON_QUESTION | wx.CANCEL | wx.YES_NO,
+                        self,
+                    )
+                    == wx.YES
+                ):
+                    self.appdata["auto-restart-app"] = True
+                    self.on_Kill()
 
     # -------------------------------------------------------------------#
 
