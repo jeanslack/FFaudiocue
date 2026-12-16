@@ -27,7 +27,6 @@ This file is part of FFaudiocue.
 """
 
 import os
-import sys
 import webbrowser
 
 import wx
@@ -474,21 +473,12 @@ class MainFrame(wx.Frame):
         bmp_size = (int(self.appdata["toolbarsize"]), int(self.appdata["toolbarsize"]))
         self.toolbar.SetToolBitmapSize(bmp_size)
 
-        if "wx.svg" in sys.modules:  # available only in wx version 4.1 to up
-            bmplog = get_bmp(self.icons["log"], bmp_size)
-            bmpsetup = get_bmp(self.icons["setup"], bmp_size)
-            bmpcdinfo = get_bmp(self.icons["CDinfo"], bmp_size)
-            bmptrkinfo = get_bmp(self.icons["trackinfo"], bmp_size)
-            bmpsplit = get_bmp(self.icons["startsplit"], bmp_size)
-            bmpstop = get_bmp(self.icons["stop"], bmp_size)
-
-        else:
-            bmplog = wx.Bitmap(self.icons["log"], wx.BITMAP_TYPE_ANY)
-            bmpsetup = wx.Bitmap(self.icons["setup"], wx.BITMAP_TYPE_ANY)
-            bmpcdinfo = wx.Bitmap(self.icons["CDinfo"], wx.BITMAP_TYPE_ANY)
-            bmptrkinfo = wx.Bitmap(self.icons["trackinfo"], wx.BITMAP_TYPE_ANY)
-            bmpsplit = wx.Bitmap(self.icons["startsplit"], wx.BITMAP_TYPE_ANY)
-            bmpstop = wx.Bitmap(self.icons["stop"], wx.BITMAP_TYPE_ANY)
+        bmplog = get_bmp(self.icons["log"], bmp_size)
+        bmpsetup = get_bmp(self.icons["setup"], bmp_size)
+        bmpcdinfo = get_bmp(self.icons["CDinfo"], bmp_size)
+        bmptrkinfo = get_bmp(self.icons["trackinfo"], bmp_size)
+        bmpsplit = get_bmp(self.icons["startsplit"], bmp_size)
+        bmpstop = get_bmp(self.icons["stop"], bmp_size)
 
         self.toolbar.SetFont(wx.Font(8, wx.DEFAULT, wx.NORMAL, wx.NORMAL, 0, ""))
         # self.toolbar.AddSeparator()

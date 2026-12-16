@@ -6,14 +6,14 @@ build-backend = "hatchling.build"
 name = "ffaudiocue"
 dynamic = ["version"]
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.11"
 authors = [
   {name = "Gianluca Pernigotto", email = "jeanlucperni@gmail.com"}
 ]
 maintainers = [
   {name = "Gianluca Pernigotto", email = "jeanlucperni@gmail.com"}
 ]
-description = "Official GUI to FFcuesplitter for extracting audio CD images."
+description = "Official GUI to FFcuesplitter library for extracting audio CD images."
 license =  {text = "GNU General Public License v3 (GPLv3)"}
 keywords = [
     "ffcuesplitter",
@@ -42,17 +42,18 @@ classifiers = [
     "Natural Language :: Russian",
     "Natural Language :: Spanish",
     "Programming Language :: Python :: 3 :: Only",
-    "Programming Language :: Python :: 3.9",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "Topic :: Multimedia :: Sound/Audio :: Conversion"
 ]
 dependencies = [
     "ffcuesplitter==1.2.0",
-    "wxpython>=4.0.7;platform_system == 'Windows' or platform_system == 'Darwin'",
+    "wxpython>=4.1.1;platform_system == 'Windows' or platform_system == 'Darwin'",
     "pypubsub>=4.0.3",
-    "requests>=2.28.1"
+    "requests"
 ]
 [project.optional-dependencies]
 cli = []

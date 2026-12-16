@@ -26,16 +26,11 @@ This file is part of FFaudiocue.
 """
 
 import builtins
-import contextlib
 import os
 import sys
 from shutil import which
 
 import wx
-
-
-with contextlib.suppress(ModuleNotFoundError):
-    from wx.svg import SVGimage  # noqa: F401
 
 from ffaudiocue.ffc_sys import app_const as appC
 from ffaudiocue.ffc_sys.argparser import arguments

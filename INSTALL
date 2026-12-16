@@ -51,8 +51,8 @@ Documentation:
 Linux/FreeBSD
 -------------
 
-Install wxPython version 4.0.7 or higher using the package manager provided
-by your OS (on debian-based distributions (Ubuntu, Kubuntu, Lubuntu, Mint, 
+Install wxPython version 4.1.1 or higher using the package manager provided
+by your OS (on debian-based distributions (Ubuntu, Kubuntu, Lubuntu, Mint,
 MXLinux, etc this package is identified as `python3-wxgtk4.0`) .
 Also make sure you have `ffmpeg` and `ffprobe` already installed.
 
@@ -85,7 +85,7 @@ Make sure you have ffmpeg and ffprobe available somewhere on your system, as
 these dependencies are not provided automatically by FFaudiocue.
 
 To start FFaudiocue just type `ffaudiocue` in the command prompt window.
-Once you have ffmpeg.exe and ffprobe.exe, click the Setup button, go to the 
+Once you have ffmpeg.exe and ffprobe.exe, click the Setup button, go to the
 FFmpeg tab and provide the location of the binaries.
 
 

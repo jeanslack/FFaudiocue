@@ -1,5 +1,5 @@
 # FFaudiocue
-[![Image](https://img.shields.io/static/v1?label=python&logo=python&message=3.9%20|%203.10%20|%203.11%20|%203.12&color=blue)](https://www.python.org/downloads/)
+[![Image](https://img.shields.io/static/v1?label=python&logo=python&message=3.11%20|%203.12%20|%203.13|%203.14|%203.15&color=blue)](https://www.python.org/downloads/)
 [![Image](https://img.shields.io/badge/license-GPLv3-orange)](https://github.com/jeanslack/FFaudiocue/blob/main/LICENSE)
 [![Python package](https://github.com/jeanslack/FFaudiocue/actions/workflows/python-package.yml/badge.svg)](https://github.com/jeanslack/FFaudiocue/actions/workflows/python-package.yml)
 
@@ -15,11 +15,11 @@ for WAV, FLAC, MP3, OGG, OPUS output formats, audio compression
 selectors and the ability to copy audio codec without re-encoding.
 
 ## Requirements
-- **[Python >= 3.9](https://www.python.org/)**
-- **[wxPython-Phoenix >= 4.0.7](https://wxpython.org/)**
+- **[Python >= 3.11](https://www.python.org/)**
+- **[wxPython-Phoenix >= 4.1.1](https://wxpython.org/)**
 - **[PyPubSub >= 4.0.3](https://pypi.org/project/PyPubSub/)**
 - **[ffcuesplitter == 1.2.0](https://pypi.org/project/ffcuesplitter/)**
-- **[requests >=  2.28.1](https://pypi.org/project/requests/)**
+- **[requests](https://pypi.org/project/requests/)**
 - **[ffmpeg >=4.3](https://ffmpeg.org/)**
 - **[ffprobe >=4.3](https://ffmpeg.org/ffprobe.html)**
 

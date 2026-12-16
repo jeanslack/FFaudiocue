@@ -25,11 +25,7 @@ This file is part of FFaudiocue.
    along with FFaudiocue.  If not, see <http://www.gnu.org/licenses/>.
 """
 
-import contextlib
-
-
-with contextlib.suppress(ModuleNotFoundError):
-    from wx.svg import SVGimage
+from wx.svg import SVGimage
 
 
 def get_bmp(imgfile, size):
