@@ -49,23 +49,27 @@ classifiers = [
     "Topic :: Multimedia :: Sound/Audio :: Conversion"
 ]
 dependencies = [
-    "ffcuesplitter>=1.0.31",
+    "ffcuesplitter==1.2.0",
     "wxpython>=4.0.7;platform_system == 'Windows' or platform_system == 'Darwin'",
     "pypubsub>=4.0.3",
     "requests>=2.28.1"
 ]
+[project.optional-dependencies]
+cli = []
 build = [
     "build",
     "hatchling",
     "pip",
     "six",
     "wheel",
-    "setuptools",
     "babel",
-]
+    ]
+dev = [
+    "ruff"
+    ]
 pyinstaller = [
     "pyinstaller",
-]
+    ]
 
 [tool.hatch.build.hooks.custom]  # see hatch_build.py file
 # https://github.com/pypa/hatch/discussions/1047
@@ -122,8 +126,6 @@ artifacts = [
 "ffaudiocue/data/hicolor/256x256/apps/ffaudiocue.png" = "share/icons/hicolor/256x256/apps/ffaudiocue.png"
 "ffaudiocue/data/hicolor/scalable/apps/ffaudiocue.svg" = "share/icons/hicolor/scalable/apps/ffaudiocue.svg"
 
-[project.gui-scripts]
-ffaudiocue = "ffaudiocue.gui_app:main"
 
 [project.urls]
 Homepage = "https://github.com/jeanslack/FFaudiocue"
@@ -131,3 +133,75 @@ Documentation = "https://github.com/jeanslack/FFaudiocue/wiki"
 Wiki = "https://github.com/jeanslack/FFaudiocue/wiki"
 Repository = "https://github.com/jeanslack/FFaudiocue"
 Issues = "https://github.com/jeanslack/FFaudiocue/issues"
+
+[project.gui-scripts]
+ffaudiocue = "ffaudiocue.gui_app:main"
+
+# ---------------------------------------- Pylint linter configuration
+
+[tool.pylint.master]
+# Carica l'estensione per il controllo dei moduli C/C++ generati a runtime
+load-plugins = "pylint.extensions.docparams"
+
+[tool.pylint.typecheck]
+# RISOLVE GLI ERRORE E1101 (no-member):
+# Dice a Pylint di ignorare la mancanza di attributi/metodi dentro il modulo wx
+generated-members = ["wx.*"]
+
+[tool.pylint.variables]
+# RISOLVE L'ERRORE E0602 per '_':
+# Dice a Pylint che la funzione '_' esiste a livello globale (es. per le traduzioni i18n)
+additional-builtins = ["_"]
+
+[tool.pylint.messages_control]
+# Disattiva le regole che entrano in conflitto con lo stile di wxPython
+disable = [
+    "invalid-name",      # wxPython usa il CamelCase per i metodi (es. ShowModal), Python vuole lo snake_case
+    "unused-argument",   # I gestori di eventi di wx richiedono l'argomento 'event', anche se spesso non lo usi
+    "too-many-ancestors" # Le classi di wxPython (es. wx.Frame) hanno catene di ereditarietà molto profonde
+    ]
+
+[tool.pylint.format]
+# Opzionale: Alza il limite di lunghezza delle righe a 120 caratteri
+# (molto utile per le lunghe righe di configurazione dei widget grafici)
+max-line-length = 120
+
+# --------------------------------------- Ruff linter configuration
+[tool.ruff]
+# Ignores F821 Undefined name '_'
+builtins = ["_"]
+# Limit code line length to 79 characters
+line-length = 120
+# Minimun Python version of the project
+target-version = "py311"
+
+[tool.ruff.lint]
+# add or remove other rules here (e.g., select, ignore, etc.)
+
+# # Select the rule groups to activate
+select = [
+    "E",   # Errori di pycodestyle (stile e spaziature)
+    "W",   # Warning di pycodestyle (linee vuote, spazi a fine riga)
+    "F",   # Pyflakes (variabili non usate, errori di sintassi)
+    "I",   # Isort (ordinamento automatico degli import secondo PEP 8)
+    "B",   # flake8-bugbear (bug comuni)
+    #"D",   # Pydocstyle (convenzioni sulle docstring di PEP 257)
+    #"UP",  # Pyupgrade (suggerisce la sintassi Python più moderna)
+    "SIM",  # flake8-simplify
+    "RUF",  # regole specifiche di Ruff (inclusa RUF013)
+    ]
+# # You can ignore specific rules if they are too invasive (e.g. the docstring on the first line)
+# ignore = [
+#     "D100", # Manca la docstring all'inizio del file modulo
+#     "D104", # Manca la docstring nel file __init__.py
+# ]
+
+[tool.ruff.lint.isort]
+# Configure isort to group imports cleanly
+combine-as-imports = true
+lines-after-imports = 2 # PEP 8 richiede esattamente 2 linee vuote dopo gli import prima del codice
+
+[tool.ruff.format]
+# Configure the formatter to align with my style choices
+quote-style = "double"
+indent-style = "space"

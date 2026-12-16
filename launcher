@@ -7,7 +7,7 @@ Compatibility: Python3
 Author: Gianluca Pernigotto <jeanlucperni@gmail.com>
 Copyright: 2023 Gianluca Pernigotto <jeanlucperni@gmail.com>
 license: GPL3
-Rev: Jan.26.2022
+Rev: Dec.07.2026
 Code checker: flake8, pylint
 ########################################################
 
@@ -27,7 +27,7 @@ This file is part of FFaudiocue.
    along with FFaudiocue.  If not, see <http://www.gnu.org/licenses/>.
 """
 
-
-if __name__ == '__main__':
+if __name__ == "__main__":
     from ffaudiocue import gui_app
+
     gui_app.main()

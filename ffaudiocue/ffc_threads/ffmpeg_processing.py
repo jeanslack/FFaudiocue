@@ -24,15 +24,15 @@ This file is part of FFaudiocue.
    You should have received a copy of the GNU General Public License
    along with FFaudiocue.  If not, see <http://www.gnu.org/licenses/>.
 """
-from threading import Thread
-import time
-import subprocess
+
 import platform
-from ffcuesplitter.utils import Popen
+import shlex
+import subprocess
+import time
+from threading import Thread
+
 import wx
 from pubsub import pub
-if not platform.system() == 'Windows':
-    import shlex
 
 
 class Processing(Thread):
@@ -54,6 +54,7 @@ class Processing(Thread):
     from-subprocess-popen-proc-stdout-readline-blocks-no-dat?rq=1
 
     """
+
     get = wx.GetApp()  # get wx.App attribute
     appdata = get.appset
     NOT_EXIST_MSG = _("Is 'ffmpeg' installed on your system?")
@@ -67,84 +68,101 @@ class Processing(Thread):
         self.stop_work_thread = False  # if True the process terminates
         self.args = args  # list of commands/aguments
         self.logname = logname  # path name of file log
-        subline = '-----------------------------'
-        slog = (f'\nFFaudiocue: Creating log file\nDate: {time.strftime("%c")}'
-                f'\n{subline}\n\n')
-        with open(self.logname, "w", encoding='utf-8') as log:
+        subline = "-----------------------------"
+        slog = (
+            f"\nFFaudiocue: Creating log file\nDate: {time.strftime('%c')}"
+            f"\n{subline}\n\n"
+        )
+        with open(self.logname, "w", encoding="utf-8") as log:
             log.write(slog)
         self.count = 0  # count for loop
-        self.countmax = len(args['recipes'])  # length list
+        self.countmax = len(args["recipes"])  # length list
 
         Thread.__init__(self)
 
         self.start()  # start the thread
+
     # --------------------------------------------------------------------#
 
     def run(self):
         """
         Subprocess initialize thread.
         """
-        for recipes in self.args['recipes']:
-            self.count += 1
-            track = f'{self.count}/{self.countmax}'
+        ostype = platform.system() == "Windows"
 
-            wx.CallAfter(pub.sendMessage,
-                         "COUNT_EVT",
-                         msg='',
-                         end='',
-                         )
+        with open(self.logname, "a", encoding="utf-8") as log:
+            for recipes in self.args["recipes"]:
+                self.count += 1
+                track = f"{self.count}/{self.countmax}"
 
-            cmdargs = recipes[0]
-            if not platform.system() == 'Windows':
-                cmdargs = shlex.split(recipes[0])
+                wx.CallAfter(
+                    pub.sendMessage,
+                    "COUNT_EVT",
+                    msg="",
+                    end="",
+                )
 
-            with open(self.logname, "a", encoding='utf-8') as log:
-                log.write(f"\n[INFO: COMMAND]: {recipes[0]}\n{'=' * 94}\n\n")
+                cmdargs = recipes[0]
+                tolog = (
+                    subprocess.list2cmdline(cmdargs) if ostype else shlex.join(cmdargs)
+                )
+
+                # if not platform.system() == "Windows":
+                #     cmdargs = shlex.split(recipes[0])
+
+                # with open(self.logname, "a", encoding="utf-8") as log:
+                log.write(f"\n[INFO: COMMAND]: {tolog}\n{'=' * 94}\n\n")
 
                 try:
-                    with Popen(cmdargs,
-                               stdout=subprocess.PIPE,
-                               stderr=log,
-                               bufsize=1,
-                               encoding='utf8',
-                               universal_newlines=True) as proc:
+                    with subprocess.Popen(
+                        cmdargs,
+                        stdout=subprocess.PIPE,
+                        stderr=log,
+                        bufsize=1,
+                        encoding="utf8",
+                        universal_newlines=True,
+                    ) as proc:
                         for line in proc.stdout:
                             if "out_time_ms" in line.strip():
-                                wx.CallAfter(pub.sendMessage,
-                                             "UPDATE_EVT",
-                                             output=line,
-                                             duration=recipes[1]['duration'],
-                                             track=track,
-                                             status=0,
-                                             )
+                                wx.CallAfter(
+                                    pub.sendMessage,
+                                    "UPDATE_EVT",
+                                    output=line,
+                                    duration=recipes[1]["duration"],
+                                    track=track,
+                                    status=0,
+                                )
                             if self.stop_work_thread:
                                 proc.terminate()
                                 break  # break second 'for' loop
 
                         if proc.wait():  # error
-                            wx.CallAfter(pub.sendMessage,
-                                         "UPDATE_EVT",
-                                         output='',
-                                         duration=recipes[1]['duration'],
-                                         track='',
-                                         status=proc.wait(),
-                                         )
+                            wx.CallAfter(
+                                pub.sendMessage,
+                                "UPDATE_EVT",
+                                output="",
+                                duration=recipes[1]["duration"],
+                                track="",
+                                status=proc.wait(),
+                            )
                 except (OSError, FileNotFoundError) as err:
                     excepterr = f"{err}\n  {Processing.NOT_EXIST_MSG}"
-                    log.write(f'\nERROR: {excepterr}')
-                    wx.CallAfter(pub.sendMessage,
-                                 "COUNT_EVT",
-                                 msg=excepterr,
-                                 end='error',
-                                 )
+                    log.write(f"\nERROR: {excepterr}")
+                    wx.CallAfter(
+                        pub.sendMessage,
+                        "COUNT_EVT",
+                        msg=excepterr,
+                        end="error",
+                    )
                     break
 
                 if self.stop_work_thread:
                     proc.terminate()
                     break  # break second 'for' loop
 
-        time.sleep(.5)
+        time.sleep(0.5)
         wx.CallAfter(pub.sendMessage, "END_EVT")
+
     # --------------------------------------------------------------------#
 
     def stop(self):

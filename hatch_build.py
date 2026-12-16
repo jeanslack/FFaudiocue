@@ -27,26 +27,38 @@ This file is part of FFaudiocue.
    along with FFaudiocue.  If not, see <http://www.gnu.org/licenses/>.
 """
 
+from pathlib import Path
+
+from babel.messages.mofile import write_mo
+from babel.messages.pofile import read_po
 from hatchling.builders.hooks.plugin.interface import BuildHookInterface
-from babel.messages.frontend import compile_catalog
 
 
 class FFaudiocueLanguageBuildHook(BuildHookInterface):
     """
-    Compile the translation files from their PO-format into
-    their binary representating MO-format using python `babel`
-    pluggin.
+    Compile the translation files from portable object (.po format)
+    into the binary machine object (.mo format) using Babel's core APIs
+    without depending on setuptools.
     """
+
     def initialize(self, version, build_data):
         """
         Compile catalog only if the target includes binary
         distribution (wheel). Source distribution (sdist)
         does not have to include MO files.
         """
-        if self.target_name == "wheel":
-            cmd = compile_catalog()
-            cmd.directory = "ffaudiocue/data/locale/"
-            cmd.domain = "ffaudiocue"
-            cmd.statistics = True
-            cmd.finalize_options()
-            cmd.run()
+        if self.target_name != "wheel":
+            return
+
+        localedir = Path("ffaudiocue/data/locale")
+        if not localedir.exists():
+            return
+
+        for po_path in localedir.rglob("*.po"):
+            mo_path = po_path.with_suffix(".mo")
+
+            with open(po_path, "r", encoding="utf-8") as po_file:
+                catalog = read_po(po_file)
+
+            with open(mo_path, "wb") as mo_file:
+                write_mo(mo_file, catalog)

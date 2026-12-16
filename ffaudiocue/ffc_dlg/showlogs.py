@@ -25,6 +25,7 @@ This file is part of FFaudiocue.
    You should have received a copy of the GNU General Public License
    along with FFaudiocue.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 import os
 import wx
 from pubsub import pub
@@ -35,8 +36,9 @@ class ShowLogs(wx.Dialog):
     Displays log text and includes refreshing
     and clearing features.
     """
+
     # list of logs files to include
-    LOGNAMES = ('ffmpeg.log',)
+    LOGNAMES = ("ffmpeg.log", "ffaudiocue.log")
 
     def __init__(self, parent, dirlog):
         """
@@ -51,36 +53,30 @@ class ShowLogs(wx.Dialog):
         self.logdata = {}
         self.selected = None
         get = wx.GetApp()  # get data from bootstrap
-        vidicon = get.iconset['ffaudiocue']
+        vidicon = get.iconset["ffaudiocue"]
 
-        wx.Dialog.__init__(self, None,
-                           style=wx.DEFAULT_DIALOG_STYLE
-                           | wx.RESIZE_BORDER
-                           | wx.DIALOG_NO_PARENT
-                           )
+        wx.Dialog.__init__(
+            self,
+            None,
+            style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER | wx.DIALOG_NO_PARENT,
+        )
         # ----------------------Layout----------------------#
         sizer_base = wx.BoxSizer(wx.VERTICAL)
-        self.log_select = wx.ListCtrl(self,
-                                      wx.ID_ANY,
-                                      style=wx.LC_REPORT
-                                      | wx.SUNKEN_BORDER
-                                      | wx.LC_SINGLE_SEL
-                                      )
+        self.log_select = wx.ListCtrl(
+            self, wx.ID_ANY, style=wx.LC_REPORT | wx.SUNKEN_BORDER | wx.LC_SINGLE_SEL
+        )
         self.log_select.SetMinSize((700, 130))
-        self.log_select.InsertColumn(0, _('Log file list'), width=500)
+        self.log_select.InsertColumn(0, _("Log file list"), width=500)
         sizer_base.Add(self.log_select, 0, wx.ALL | wx.EXPAND, 5)
-        labtxt = wx.StaticText(self, label=_('Log messages'))
+        labtxt = wx.StaticText(self, label=_("Log messages"))
         sizer_base.Add(labtxt, 0, wx.ALL, 5)
-        self.textdata = wx.TextCtrl(self, wx.ID_ANY, "",
-                                    style=wx.TE_MULTILINE
-                                    | wx.TE_READONLY
-                                    | wx.TE_RICH2
-                                    )
+        self.textdata = wx.TextCtrl(
+            self, wx.ID_ANY, "", style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2
+        )
         self.textdata.SetMinSize((700, 300))
 
-        if get.appset['ostype'] == 'Darwin':
-            self.textdata.SetFont(wx.Font(12, wx.MODERN, wx.NORMAL,
-                                          wx.NORMAL))
+        if get.appset["ostype"] == "Darwin":
+            self.textdata.SetFont(wx.Font(12, wx.MODERN, wx.NORMAL, wx.NORMAL))
         else:
             self.textdata.SetFont(wx.Font(9, wx.MODERN, wx.NORMAL, wx.NORMAL))
         sizer_base.Add(self.textdata, 1, wx.ALL | wx.EXPAND, 5)
@@ -88,8 +84,7 @@ class ShowLogs(wx.Dialog):
         # ----- confirm buttons section
         grdBtn = wx.GridSizer(1, 2, 0, 0)
         grid_funcbtn = wx.BoxSizer(wx.HORIZONTAL)
-        button_update = wx.Button(self, wx.ID_REFRESH,
-                                  _("Refresh log messages"))
+        button_update = wx.Button(self, wx.ID_REFRESH, _("Refresh log messages"))
         grid_funcbtn.Add(button_update, 0)
         button_clear = wx.Button(self, wx.ID_CLEAR, _("Clear log messages"))
         grid_funcbtn.Add(button_clear, 0, wx.LEFT, 5)
@@ -101,7 +96,7 @@ class ShowLogs(wx.Dialog):
         sizer_base.Add(grdBtn, 0, wx.ALL | wx.EXPAND, 0)
 
         # set caption and min size
-        self.SetTitle(_('Showing last log messages'))
+        self.SetTitle(_("Showing last log messages"))
         self.SetMinSize((700, 500))
         icon = wx.Icon()
         icon.CopyFromBitmap(wx.Bitmap(vidicon, wx.BITMAP_TYPE_ANY))
@@ -116,8 +111,7 @@ class ShowLogs(wx.Dialog):
 
         # ----------------------Binding (EVT)----------------------#
         self.Bind(wx.EVT_LIST_ITEM_SELECTED, self.on_select, self.log_select)
-        self.Bind(wx.EVT_LIST_ITEM_DESELECTED, self.on_deselect,
-                  self.log_select)
+        self.Bind(wx.EVT_LIST_ITEM_DESELECTED, self.on_deselect, self.log_select)
         self.Bind(wx.EVT_BUTTON, self.on_update, button_update)
         self.Bind(wx.EVT_BUTTON, self.on_clear, button_clear)
         self.Bind(wx.EVT_BUTTON, self.on_close, button_close)
@@ -131,24 +125,30 @@ class ShowLogs(wx.Dialog):
 
         """
         if not self.selected:
-            wx.MessageBox(_('Select a log file'),
-                          'FFaudiocue - Information', wx.ICON_INFORMATION)
+            wx.MessageBox(
+                _("Select a log file"), "FFaudiocue - Information", wx.ICON_INFORMATION
+            )
             return
 
         index = self.log_select.GetFocusedItem()
         name = self.log_select.GetItemText(index, 0)
 
-        if wx.MessageBox(_('Are you sure you want to clear the selected '
-                           'log file?'), "FFaudiocue - Confirm",
-                         wx.ICON_QUESTION
-                         | wx.YES_NO, self) == wx.NO:
+        if (
+            wx.MessageBox(
+                _("Are you sure you want to clear the selected log file?"),
+                "FFaudiocue - Confirm",
+                wx.ICON_QUESTION | wx.YES_NO,
+                self,
+            )
+            == wx.NO
+        ):
             return
 
-        with open(os.path.join(self.dirlog, name),
-                  'w', encoding='utf8') as log:
-            log.write('')
+        with open(os.path.join(self.dirlog, name), "w", encoding="utf8") as log:
+            log.write("")
 
         self.on_update(self)
+
     # --------------------------------------------------------------------#
 
     def on_update(self, event):
@@ -161,8 +161,9 @@ class ShowLogs(wx.Dialog):
         index = 0
         for files in os.listdir(self.dirlog):
             if os.path.basename(files) in ShowLogs.LOGNAMES:  # listed only
-                with open(os.path.join(self.dirlog, files),
-                          'r', encoding='utf8') as log:
+                with open(
+                    os.path.join(self.dirlog, files), "r", encoding="utf8"
+                ) as log:
                     self.logdata[files] = log.read()  # set value
                     self.log_select.InsertItem(index, files)
                 index += 1
@@ -171,6 +172,7 @@ class ShowLogs(wx.Dialog):
             self.log_select.Focus(0)  # make the line the current line
             self.log_select.Select(0, on=1)  # default event selection
             self.on_select(self)
+
     # --------------------------------------------------------------------#
 
     def on_deselect(self, event):
@@ -180,6 +182,7 @@ class ShowLogs(wx.Dialog):
         """
         self.textdata.Clear()
         self.selected = None
+
     # ------------------------------------------------------------------#
 
     def on_select(self, event):
@@ -193,10 +196,11 @@ class ShowLogs(wx.Dialog):
         self.selected = name
         self.textdata.AppendText(self.logdata.get(name))
         self.textdata.SetInsertionPoint(0)  # set cursor to initial point
+
     # ------------------------------------------------------------------#
 
     def on_close(self, event):
         """
         Destroy this dialog
         """
-        pub.sendMessage("DESTROY_ORPHANED_WINDOWS", msg='ShowLogs')
+        pub.sendMessage("DESTROY_ORPHANED_WINDOWS", msg="ShowLogs")

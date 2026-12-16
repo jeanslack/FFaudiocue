@@ -24,6 +24,7 @@ Code checker: flake8, pylint .
     You should have received a copy of the GNU General Public License
     along with FFaudiocue.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 import os
 import sys
 import json
@@ -51,24 +52,26 @@ class ConfigManager:
         >>> confmng.write_options(**settings)
     ------------------------------------------------------
     """
+
     VERSION = 4.4
-    DEFAULT_OPTIONS = {"confversion": VERSION,
-                       "locale_name": "Default",
-                       "destination": "",
-                       "ffmpeg_cmd": "",
-                       "ffmpeg_islocal": False,
-                       "ffmpegloglev": "info",
-                       "ffprobe_cmd": "",
-                       "ffprobe_islocal": False,
-                       "warnexiting": True,
-                       "clearlogfiles": False,
-                       "icontheme": "Colored",
-                       "toolbarsize": 32,
-                       "toolbarpos": 2,
-                       "showhidenmenu": False,
-                       "main_window_size": [900, 700],
-                       "main_window_pos": [0, 0],
-                       }
+    DEFAULT_OPTIONS = {
+        "confversion": VERSION,
+        "locale_name": "Default",
+        "destination": "",
+        "ffmpeg_cmd": "",
+        "ffmpeg_islocal": False,
+        "ffmpegloglev": "info",
+        "ffprobe_cmd": "",
+        "ffprobe_islocal": False,
+        "warnexiting": True,
+        "clearlogfiles": False,
+        "icontheme": "Colored",
+        "toolbarsize": 32,
+        "toolbarpos": 2,
+        "showhidenmenu": False,
+        "main_window_size": [900, 700],
+        "main_window_pos": [0, 0],
+    }
 
     def __init__(self, fileconf, makeportable=None):
         """
@@ -83,10 +86,10 @@ class ConfigManager:
         if self.makeportable:
             trscodepath = os.path.join(makeportable, "Album Collection")
             trscodedir = os.path.relpath(trscodepath)
-            ConfigManager.DEFAULT_OPTIONS['destination'] = trscodedir
+            ConfigManager.DEFAULT_OPTIONS["destination"] = trscodedir
             self.destination = trscodedir
         else:
-            self.destination = os.path.expanduser('~')
+            self.destination = os.path.expanduser("~")
 
     def write_options(self, **options):
         """
@@ -99,13 +102,8 @@ class ConfigManager:
         else:
             set_options = ConfigManager.DEFAULT_OPTIONS
 
-        with open(self.fileconf, "w", encoding='utf-8') as settings_file:
-
-            json.dump(set_options,
-                      settings_file,
-                      indent=4,
-                      separators=(",", ": ")
-                      )
+        with open(self.fileconf, "w", encoding="utf-8") as settings_file:
+            json.dump(set_options, settings_file, indent=4, separators=(",", ": "))
 
     def read_options(self):
         """
@@ -113,7 +111,7 @@ class ConfigManager:
         Returns: current options, `None` otherwise.
         Raise: json.JSONDecodeError
         """
-        with open(self.fileconf, 'r', encoding='utf-8') as settings_file:
+        with open(self.fileconf, "r", encoding="utf-8") as settings_file:
             try:
                 options = json.load(settings_file)
             except json.JSONDecodeError:
@@ -129,12 +127,12 @@ class ConfigManager:
         pendrives, hard drives, etc.) or to deleted directories.
         Returns a dict object.
         """
-        path = options['destination']
+        path = options["destination"]
         if not os.path.exists(path) and not os.path.isdir(path):
             if self.makeportable:
-                options['destination'] = self.destination
+                options["destination"] = self.destination
             else:
-                options['destination'] = f"{os.path.expanduser('~')}"
+                options["destination"] = f"{os.path.expanduser('~')}"
 
         return options
 
@@ -155,25 +153,27 @@ def get_options(fileconf, makeportable):
     version = ConfigManager.VERSION
 
     if os.path.isfile(fileconf):
-        data = {'R': conf.read_options()}
-        if not data['R']:
+        data = {"R": conf.read_options()}
+        if not data["R"]:
             conf.write_options()
-            data = {'R': conf.read_options()}
-        if float(data['R']['confversion']) != version:  # conf version
-            data['R']['confversion'] = version
+            data = {"R": conf.read_options()}
+        if float(data["R"]["confversion"]) != version:  # conf version
+            data["R"]["confversion"] = version
             new = ConfigManager.DEFAULT_OPTIONS  # model
-            data = {'R': {**new, **data['R']}}
-            conf.write_options(**data['R'])
+            data = {"R": {**new, **data["R"]}}
+            conf.write_options(**data["R"])
     else:
         conf.write_options()
-        data = {'R': conf.read_options()}
+        data = {"R": conf.read_options()}
 
-    diff = conf.default_outputdirs(**data['R'])
-    if diff != data['R']:
+    diff = conf.default_outputdirs(**data["R"])
+    if diff != data["R"]:
         conf.write_options(**diff)  # write default outputdirs
-        data = {'R': conf.read_options()}
+        data = {"R": conf.read_options()}
 
     return data
+
+
 # --------------------------------------------------------------------------
 
 
@@ -197,9 +197,9 @@ def create_dirs(dirname, fconf):
         try:
             os.makedirs(dirname, mode=0o777)
         except Exception as err:
-            return {'ERROR': err}
+            return {"ERROR": err}
 
-    return {'R': None}
+    return {"R": None}
 
 
 def restore_dirconf(dirconf, srcdata, portable):
@@ -215,7 +215,7 @@ def restore_dirconf(dirconf, srcdata, portable):
         try:
             os.mkdir(dirconf, mode=0o777)
         except FileNotFoundError as err:  # parent directory does not exist
-            return {'ERROR': err}
+            return {"ERROR": err}
 
     if portable:
         albcoll = os.path.join(dirconf, "Album Collection")
@@ -223,9 +223,11 @@ def restore_dirconf(dirconf, srcdata, portable):
             if not os.path.exists(albcoll):
                 os.makedirs(albcoll, mode=0o777)
         except Exception as err:
-            return {'ERROR': err}
+            return {"ERROR": err}
 
-    return {'R': None}
+    return {"R": None}
+
+
 # --------------------------------------------------------------------------
 
 
@@ -234,13 +236,13 @@ def conventional_paths():
     Establish the conventional paths based on OS
 
     """
-    user = os.path.expanduser('~')
+    user = os.path.expanduser("~")
 
-    if platform.system() == 'Windows':
+    if platform.system() == "Windows":
         fpath = "\\AppData\\Roaming\\ffaudiocue\\settings.json"
         file_conf = os.path.join(user + fpath)
         dir_conf = os.path.join(user + "\\AppData\\Roaming\\ffaudiocue")
-        log_dir = os.path.join(dir_conf, 'log')  # logs
+        log_dir = os.path.join(dir_conf, "log")  # logs
 
     elif platform.system() == "Darwin":
         fpath = "Library/Application Support/ffaudiocue/settings.json"
@@ -264,7 +266,7 @@ def portable_paths(portdirname):
     """
     dir_conf = portdirname
     file_conf = os.path.join(dir_conf, "settings.json")
-    log_dir = os.path.join(dir_conf, 'log')  # logs
+    log_dir = os.path.join(dir_conf, "log")  # logs
 
     return file_conf, dir_conf, log_dir
 
@@ -275,8 +277,8 @@ def data_location(kwargs):
     portable, fully portable or using conventional paths.
     Returns data location dict.
     """
-    if kwargs['make_portable']:
-        portdir = kwargs['make_portable']
+    if kwargs["make_portable"]:
+        portdir = kwargs["make_portable"]
         (conffile, confdir, logdir) = portable_paths(portdir)
     else:
         conffile, confdir, logdir = conventional_paths()
@@ -284,13 +286,14 @@ def data_location(kwargs):
     return {"conffile": conffile, "confdir": confdir, "logdir": logdir}
 
 
-class DataSource():
+class DataSource:
     """
     DataSource class determines the FFaudiocue's
     configuration according to the used Operating
     System and installed package.
 
     """
+
     def __init__(self, kwargs):
         """
         Having the pathnames returned by `dataloc`
@@ -299,29 +302,27 @@ class DataSource():
 
         """
         self.dataloc = data_location(kwargs)
-        self.relativepaths = bool(kwargs['make_portable'])
-        self.makeportable = kwargs['make_portable']
+        self.relativepaths = bool(kwargs["make_portable"])
+        self.makeportable = kwargs["make_portable"]
 
-        if getattr(sys, 'frozen', False) and hasattr(sys, '_MEIPASS'):
-            sitepkg = getattr(sys, '_MEIPASS', os.path.abspath(__file__))
+        if getattr(sys, "frozen", False) and hasattr(sys, "_MEIPASS"):
+            sitepkg = getattr(sys, "_MEIPASS", os.path.abspath(__file__))
             srcdata = sitepkg
-            self.dataloc["app"] = 'pyinstaller'
-            msg('Info: Stand-Alone application bundle (build by pyinstaller)')
+            self.dataloc["app"] = "pyinstaller"
+            msg("Info: Stand-Alone application bundle (build by pyinstaller)")
         else:
-            sitepkg = os.path.dirname(
-                os.path.dirname(os.path.dirname(__file__)))
-            srcdata = os.path.join(sitepkg, 'ffaudiocue', 'data')
+            sitepkg = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
+            srcdata = os.path.join(sitepkg, "ffaudiocue", "data")
             self.dataloc["app"] = None
-            msg(f"Info: Package: «ffaudiocue»\n"
-                f"Info: Location: «{sitepkg}»")
+            msg(f"Info: Package: «ffaudiocue»\nInfo: Location: «{sitepkg}»")
 
-        self.dataloc["localepath"] = os.path.join(srcdata, 'locale')
+        self.dataloc["localepath"] = os.path.join(srcdata, "locale")
         self.dataloc["srcdata"] = srcdata
-        self.dataloc["icodir"] = os.path.join(srcdata, 'icons')
-        self.dataloc["FFMPEG_DIR"] = os.path.join(srcdata, 'FFMPEG')
+        self.dataloc["icodir"] = os.path.join(srcdata, "icons")
+        self.dataloc["FFMPEG_DIR"] = os.path.join(srcdata, "FFMPEG")
 
-        self.prg_icon = os.path.join(self.dataloc['icodir'],
-                                     "ffaudiocue.png")
+        self.prg_icon = os.path.join(self.dataloc["icodir"], "ffaudiocue.png")
+
     # ---------------------------------------------------------------------
 
     def get_configuration(self):
@@ -333,22 +334,26 @@ class DataSource():
         fatal error in the gui_app bootstrap.
         """
         # checks configuration directory
-        ckdconf = restore_dirconf(self.dataloc['confdir'],
-                                  self.dataloc['srcdata'],
-                                  self.makeportable,
-                                  )
-        if ckdconf.get('ERROR'):
+        ckdconf = restore_dirconf(
+            self.dataloc["confdir"],
+            self.dataloc["srcdata"],
+            self.makeportable,
+        )
+        if ckdconf.get("ERROR"):
             return ckdconf
 
         # handle configuration file
-        userconf = get_options(self.dataloc['conffile'], self.makeportable)
-        if userconf.get('ERROR'):
+        userconf = get_options(self.dataloc["conffile"], self.makeportable)
+        if userconf.get("ERROR"):
             return userconf
-        userconf = userconf['R']
+        userconf = userconf["R"]
 
         # create the required directories if not existing
-        create = create_dirs(self.dataloc['logdir'], self.dataloc['conffile'],)
-        if create.get('ERROR'):
+        create = create_dirs(
+            self.dataloc["logdir"],
+            self.dataloc["conffile"],
+        )
+        if create.get("ERROR"):
             return create
 
         def _relativize(path, relative=self.relativepaths):
@@ -364,22 +369,24 @@ class DataSource():
                 # return {'ERROR': f'{error}'}  # use `as error` here
                 return path
 
-        return ({'ostype': platform.system(),
-                 'srcdata': _relativize(self.dataloc['srcdata']),
-                 'localepath': _relativize(self.dataloc['localepath']),
-                 'fileconfpath': _relativize(self.dataloc['conffile']),
-                 'confdir': _relativize(self.dataloc['confdir']),
-                 'logdir': _relativize(self.dataloc['logdir']),
-                 'FFMPEG_DIR': _relativize(self.dataloc['FFMPEG_DIR']),
-                 'app': self.dataloc['app'],
-                 'relpath': self.relativepaths,
-                 'getpath': _relativize,
-                 'ffmpeg_cmd': _relativize(userconf['ffmpeg_cmd']),
-                 'ffprobe_cmd': _relativize(userconf['ffprobe_cmd']),
-                 'auto-restart-app': False,
-                 'make_portable': self.makeportable,
-                 **userconf
-                 })
+        return {
+            "ostype": platform.system(),
+            "srcdata": _relativize(self.dataloc["srcdata"]),
+            "localepath": _relativize(self.dataloc["localepath"]),
+            "fileconfpath": _relativize(self.dataloc["conffile"]),
+            "confdir": _relativize(self.dataloc["confdir"]),
+            "logdir": _relativize(self.dataloc["logdir"]),
+            "FFMPEG_DIR": _relativize(self.dataloc["FFMPEG_DIR"]),
+            "app": self.dataloc["app"],
+            "relpath": self.relativepaths,
+            "getpath": _relativize,
+            "ffmpeg_cmd": _relativize(userconf["ffmpeg_cmd"]),
+            "ffprobe_cmd": _relativize(userconf["ffprobe_cmd"]),
+            "auto-restart-app": False,
+            "make_portable": self.makeportable,
+            **userconf,
+        }
+
     # --------------------------------------------------------------------
 
     def icons_set(self, icontheme):
@@ -389,30 +396,38 @@ class DataSource():
         Returns a icontheme dict object.
 
         """
-        keys = ('ffaudiocue', 'startsplit', 'setup',
-                'stop', 'trackinfo', 'CDinfo', 'log',
-                'empty_2',
-                )  # must match with items on `iconset` tuple, see following
-        icodir = self.dataloc['icodir']
+        keys = (
+            "ffaudiocue",
+            "startsplit",
+            "setup",
+            "stop",
+            "trackinfo",
+            "CDinfo",
+            "log",
+            "empty_2",
+        )  # must match with items on `iconset` tuple, see following
+        icodir = self.dataloc["icodir"]
 
-        iconames = {'Light':  # icons for light themes
-                    {'x22': f'{icodir}/Light/24x24'},
-                    'Dark':  # icons for dark themes
-                    {'x22': f'{icodir}/Dark/24x24'},
-                    'Colored':  # icons for all themes
-                    {'x22': f'{icodir}/Colored/24x24'},
-                    }
+        iconames = {
+            "Light":  # icons for light themes
+            {"x22": f"{icodir}/Light/24x24"},
+            "Dark":  # icons for dark themes
+            {"x22": f"{icodir}/Dark/24x24"},
+            "Colored":  # icons for all themes
+            {"x22": f"{icodir}/Colored/24x24"},
+        }
         choose = iconames.get(icontheme)  # set appropriate icontheme
-        ext = 'svg' if 'wx.svg' in sys.modules else 'png'
-        iconset = (self.prg_icon,
-                   f"{choose.get('x22')}/startsplit.{ext}",
-                   f"{choose.get('x22')}/setup.{ext}",
-                   f"{choose.get('x22')}/stop.{ext}",
-                   f"{choose.get('x22')}/trackinfo.{ext}",
-                   f"{choose.get('x22')}/CDinfo.{ext}",
-                   f"{choose.get('x22')}/log.{ext}",
-                   f"{choose.get('x22')}/empty_2.{ext}",
-                   )
+        ext = "svg" if "wx.svg" in sys.modules else "png"
+        iconset = (
+            self.prg_icon,
+            f"{choose.get('x22')}/startsplit.{ext}",
+            f"{choose.get('x22')}/setup.{ext}",
+            f"{choose.get('x22')}/stop.{ext}",
+            f"{choose.get('x22')}/trackinfo.{ext}",
+            f"{choose.get('x22')}/CDinfo.{ext}",
+            f"{choose.get('x22')}/log.{ext}",
+            f"{choose.get('x22')}/empty_2.{ext}",
+        )
         values = [os.path.join(norm) for norm in iconset]  # normalize pathns
 
         return dict(zip(keys, values))
