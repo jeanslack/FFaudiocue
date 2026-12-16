@@ -5,14 +5,18 @@ Copyright: (c) Gianluca Pernigotto 2022
 License: GPL3
 Change Log:
 
-  ffaudiocue (1.1.10)
++------------------------------------+
+Wed, 16 Dec 2026 V.1.1.10
 
   * Fixed the Tag and Properties dialogs
   * Fixed interfacing to the public API (ffcuesplitter == 1.2.0)
+  * Require Python >= 3.11 .
+  * Require wxPython >= 4.1.1
+  * Code partially refactored.
+  * Dropped flake8 to Ruff linter as default lint checker.
 
-  -- Gianluca Pernigotto <jeanlucperni@gmail.com>  Wed, 16 Dec 2026 00:00:00 +0200
-
-ffaudiocue (1.0.15-1)
++------------------------------------+
+Sat, 28 Jun 2025 V.1.0.10
 
   * Added ability to set characters encoding manually.
   * Fixed issues on menu bar items and accelerators.
@@ -22,8 +26,6 @@ ffaudiocue (1.0.15-1)
   * Fixed window layout and sizes.
   * Improved CD info dialog.
   * Update translation messages and updates.
-
- -- Gianluca Pernigotto <jeanlucperni@gmail.com>  Sat, 28 Jun 2025 00:00:00 +0200
 
 +------------------------------------+
 Tue, 22 June 2025 V.1.0.10

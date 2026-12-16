@@ -3,6 +3,14 @@
 [![Image](https://img.shields.io/badge/license-GPLv3-orange)](https://github.com/jeanslack/FFaudiocue/blob/main/LICENSE)
 [![Python package](https://github.com/jeanslack/FFaudiocue/actions/workflows/python-package.yml/badge.svg)](https://github.com/jeanslack/FFaudiocue/actions/workflows/python-package.yml)
 
+> [!IMPORTANT]
+> DO NOT use **FFaudiocue**: This project is deprecated and is about to be archived.
+>
+> :point_right: Use [Videomass](https://github.com/jeanslack/Videomass) instead
+>
+> Which now implements the same tool with the same features of FFaudiocue.
+
+
 Official GUI to [FFcuesplitter](https://github.com/jeanslack/FFcuesplitter) for audio CDs images extracting.
 
 ![preview](./docs/Screenshot.png)

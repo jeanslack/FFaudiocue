@@ -17,7 +17,7 @@ Rules-Requires-Root: no
 Package: ffaudiocue
 Architecture: all
 Multi-Arch: foreign
-Depends: python3-ffcuesplitter (== 1.2-0),
+Depends: python3-ffcuesplitter (== 1.2.0),
          python3-pubsub,
          python3-requests,
          python3-wxgtk4.0 (>= 4.1.1),
