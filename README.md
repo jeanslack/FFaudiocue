@@ -6,10 +6,9 @@
 > [!IMPORTANT]
 > DO NOT use **FFaudiocue**: This project is deprecated and is about to be archived.
 >
-> :point_right: Use [Videomass](https://github.com/jeanslack/Videomass) instead
->
-> Which now implements the same tool with the same features of FFaudiocue.
+> :point_right: Use [Videomass](https://github.com/jeanslack/Videomass) instead; it now incorporates the same tool but with better handling of its features.
 
+---
 
 Official GUI to [FFcuesplitter](https://github.com/jeanslack/FFcuesplitter) for audio CDs images extracting.
 
